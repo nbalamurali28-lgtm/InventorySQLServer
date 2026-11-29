@@ -159,6 +159,15 @@ namespace InventoryManagement
         protected global::System.Web.UI.WebControls.Label LblFooterFinalAmount;
 
         /// <summary>
+        /// LblFooterExpenseAmount control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label LblFooterExpenseAmount;
+
+        /// <summary>
         /// LblFooterShortageAmount control.
         /// </summary>
         /// <remarks>
@@ -166,6 +175,15 @@ namespace InventoryManagement
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label LblFooterShortageAmount;
+
+        /// <summary>
+        /// GrdExpenses control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.GridView GrdExpenses;
 
         /// <summary>
         /// BtnSave control.

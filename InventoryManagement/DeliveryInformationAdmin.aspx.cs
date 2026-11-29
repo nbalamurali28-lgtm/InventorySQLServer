@@ -7,6 +7,7 @@ using System.Text;
 using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
+using WebGrease.Css.Ast.Selectors;
 
 namespace InventoryManagement
 {
@@ -20,6 +21,7 @@ namespace InventoryManagement
         decimal footerFinalAmount = 0.00M;
         decimal footerShortageAmount = 0.00M;
         decimal footerPayModeTotal = 0.00M;
+        decimal footerExpenseTotal = 0.00M;
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -31,7 +33,7 @@ namespace InventoryManagement
                     TxtDeliveryDate.Attributes["max"] = DateTime.Now.ToString("yyyy-MM-dd");
 
                     // Load product details for product dropdown in gridview
-                    DataSet ds = objDeliveryInformation.GetMasters(); ;
+                    DataSet ds = objDeliveryInformation.GetMasters();
                     if (ds != null && ds.Tables.Count > 0)
                     {
                         ViewState["dtProducts"] = ds.Tables[0];
@@ -44,6 +46,7 @@ namespace InventoryManagement
                         DdlEmployeeId.Items.Insert(0, new ListItem("-- Select --", "0"));
 
                         ViewState["dtPriceMaster"] = ds.Tables[3];
+                        ViewState["dtExpenseMaster"] = ds.Tables[4];
                     }
 
                     BindDeliveryGridView();
@@ -78,6 +81,7 @@ namespace InventoryManagement
                 ArrayList arrListDeliveryMaster = new ArrayList();
                 ArrayList arrListDeliveryDetail = new ArrayList();
                 ArrayList arrListPaymentDetail = new ArrayList();
+                ArrayList arrListExpenseDetail = new ArrayList();
                 StringBuilder sqlQueryBuilder = new StringBuilder();
                 string CreatedBy = "1"; // Convert.ToString(Session["UserName"]);
                 string CreatedOn = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
@@ -178,8 +182,33 @@ namespace InventoryManagement
                     }
                 }
 
+                // Expense Details - Iterate through each row of the gridview and capture the values
+                foreach (GridViewRow row in GrdExpenses.Rows)
+                {
+                    if (row.RowType == DataControlRowType.DataRow)
+                    {
+                        ExpenseDetails objExpenseDetails = new ExpenseDetails();
+                        DropDownList GrdDdlExpenseCategory = (DropDownList)row.FindControl("GrdDdlExpenseCategory"); // For TemplateFields
+                        DropDownList GrdDdlExpensePaymentMode = (DropDownList)row.FindControl("GrdDdlExpensePaymentMode"); // For TemplateFields
+                        TextBox GrdTxtExpenseDescription = (TextBox)row.FindControl("GrdTxtExpenseDescription");
+                        TextBox GrdTxtExpenseAmount = (TextBox)row.FindControl("GrdTxtExpenseAmount");
+
+                        if (GrdDdlExpenseCategory.SelectedValue != "" && GrdDdlExpensePaymentMode.SelectedValue != "" && GrdTxtExpenseAmount.Text != "")
+                        {
+                            objExpenseDetails.expense_master_id = GrdDdlExpenseCategory.SelectedValue.Trim();
+                            objExpenseDetails.expense_date = TxtDeliveryDate.Text.Trim();
+                            objExpenseDetails.amount = GrdTxtExpenseAmount.Text.Trim();
+                            objExpenseDetails.description = GrdTxtExpenseDescription.Text.Trim();
+                            objExpenseDetails.payment_method = GrdDdlExpensePaymentMode.SelectedValue;
+                            objExpenseDetails.created_by = CreatedBy;
+                            objExpenseDetails.created_dt = CreatedOn;
+                            arrListExpenseDetail.Add(objExpenseDetails);
+                        }
+                    }
+                }
+
                 HFieldTransactionType.Value = "Save";
-                ShowResult(objDeliveryInformation.InsertTransaction(arrListDeliveryMaster, arrListDeliveryDetail, arrListPaymentDetail));
+                ShowResult(objDeliveryInformation.InsertTransaction(arrListDeliveryMaster, arrListDeliveryDetail, arrListPaymentDetail, arrListExpenseDetail));
             }
             catch (Exception)
             {
@@ -209,6 +238,7 @@ namespace InventoryManagement
                 ArrayList arrListDeliveryMaster = new ArrayList();
                 ArrayList arrListDeliveryDetail = new ArrayList();
                 ArrayList arrListPaymentDetail = new ArrayList();
+                ArrayList arrListExpenseDetail = new ArrayList();
                 StringBuilder sqlQueryBuilder = new StringBuilder();
                 string CreatedBy = "1"; // Convert.ToString(Session["UserName"]);
                 string CreatedOn = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
@@ -312,8 +342,34 @@ namespace InventoryManagement
                     }
                 }
 
+                // Expense Details - Iterate through each row of the gridview and capture the values
+                foreach (GridViewRow row in GrdExpenses.Rows)
+                {
+                    if (row.RowType == DataControlRowType.DataRow)
+                    {
+                        ExpenseDetails objExpenseDetails = new ExpenseDetails();
+                        DropDownList GrdDdlExpenseCategory = (DropDownList)row.FindControl("GrdDdlExpenseCategory"); // For TemplateFields
+                        DropDownList GrdDdlExpensePaymentMode = (DropDownList)row.FindControl("GrdDdlExpensePaymentMode"); // For TemplateFields
+                        TextBox GrdTxtExpenseDescription = (TextBox)row.FindControl("GrdTxtExpenseDescription");
+                        TextBox GrdTxtExpenseAmount = (TextBox)row.FindControl("GrdTxtExpenseAmount");
+
+                        if (GrdDdlExpenseCategory.SelectedValue != "" && GrdDdlExpensePaymentMode.SelectedValue != "" && GrdTxtExpenseAmount.Text != "")
+                        {
+                            objExpenseDetails.Delivery_ID = LblDeliveryId.Text.Trim();
+                            objExpenseDetails.expense_master_id = GrdDdlExpenseCategory.SelectedValue.Trim();
+                            objExpenseDetails.expense_date = TxtDeliveryDate.Text.Trim();
+                            objExpenseDetails.amount = GrdTxtExpenseAmount.Text.Trim();
+                            objExpenseDetails.description = GrdTxtExpenseDescription.Text.Trim();
+                            objExpenseDetails.payment_method = GrdDdlExpensePaymentMode.SelectedValue;
+                            objExpenseDetails.created_by = CreatedBy;
+                            objExpenseDetails.created_dt = CreatedOn;
+                            arrListExpenseDetail.Add(objExpenseDetails);
+                        }
+                    }
+                }
+
                 HFieldTransactionType.Value = "Update";
-                ShowResult(objDeliveryInformation.UpdateTransaction(arrListDeliveryMaster, arrListDeliveryDetail, arrListPaymentDetail));
+                ShowResult(objDeliveryInformation.UpdateTransaction(arrListDeliveryMaster, arrListDeliveryDetail, arrListPaymentDetail, arrListExpenseDetail));
                 //BtnReset_Click(BtnReset, EventArgs.Empty);
             }
             catch (Exception)
@@ -356,8 +412,10 @@ namespace InventoryManagement
             {
                 ViewState["dtDeliveryInfo"] = null;
                 ViewState["dtPaymentInfo"] = null;
+                ViewState["dtExpenseInfo"] = null;
                 ViewState["dtProducts"] = null;
                 ViewState["dtPriceMaster"] = null;
+                ViewState["dtExpenseMaster"] = null;
                 HFieldTransactionType.Value = "";
                 Response.Redirect("~/DeliveryInformationAdmin.aspx", true);
             }
@@ -642,6 +700,7 @@ namespace InventoryManagement
                 DataSet ds = new DataSet();
                 DataTable dtDeliveryInfo = new DataTable();
                 DataTable dtPaymentInfo = new DataTable();
+                DataTable dtExpenseInfo = new DataTable();
 
                 if (ViewState["dtDeliveryInfo"] == null)
                 {
@@ -661,10 +720,12 @@ namespace InventoryManagement
 
                         dtDeliveryInfo = ds.Tables[1];
                         dtPaymentInfo = ds.Tables[2];
+                        dtExpenseInfo = ds.Tables[3];
                     }
 
                     ViewState["dtDeliveryInfo"] = dtDeliveryInfo;
                     ViewState["dtPaymentInfo"] = dtPaymentInfo;
+                    ViewState["dtExpenseInfo"] = dtExpenseInfo;
                 }
 
                 // Set initial row structure for gridview if no records found for the selected date
@@ -678,11 +739,19 @@ namespace InventoryManagement
                     dtPaymentInfo = AddNewRow(dtPaymentInfo);
                 }
 
+                if (dtExpenseInfo == null || dtExpenseInfo.Rows.Count == 0)
+                {
+                    dtExpenseInfo = AddNewRow(dtExpenseInfo);
+                }
+
                 GrdDeliveryInfo.DataSource = dtDeliveryInfo;
                 GrdDeliveryInfo.DataBind();
 
                 GrdPaymentMode.DataSource = dtPaymentInfo;
                 GrdPaymentMode.DataBind();
+
+                GrdExpenses.DataSource = dtExpenseInfo;
+                GrdExpenses.DataBind();
             }
             catch (Exception)
             {
@@ -815,7 +884,8 @@ namespace InventoryManagement
                         //e.Row.Cells[2].Text = Convert.ToString(footerTotalQuantity);
                         e.Row.Cells[2].CssClass = "alignFooterTextRight";
 
-                        LblFooterShortageAmount.Text = (Convert.ToDecimal(LblFooterTotalAmount.Text) - footerPayModeTotal).ToString();
+                        LblFooterExpenseAmount.Text = footerExpenseTotal.ToString();
+                        LblFooterShortageAmount.Text = (Convert.ToDecimal(LblFooterTotalAmount.Text) - footerPayModeTotal + footerExpenseTotal).ToString();
                     }
                     else
                     {
@@ -850,6 +920,7 @@ namespace InventoryManagement
                     ViewState["dtPaymentInfo"] = dt;
                 }
 
+                ReCalculateExpenseTotal();
                 GrdPaymentMode.DataSource = (DataTable)ViewState["dtPaymentInfo"];
                 GrdPaymentMode.DataBind();
             }
@@ -887,6 +958,7 @@ namespace InventoryManagement
                     if (dt != null && dt.Rows.Count == 0)
                         dt = AddNewRow(dt);
 
+                    ReCalculateExpenseTotal();
                     ViewState["dtPaymentInfo"] = dt;
                     GrdPaymentMode.DataSource = dt;
                     GrdPaymentMode.DataBind();
@@ -1057,6 +1129,246 @@ namespace InventoryManagement
             catch (Exception)
             {
                 throw;
+            }
+        }
+
+        protected void GrdExpenses_RowDataBound(object sender, GridViewRowEventArgs e)
+        {
+            try
+            {
+                // Check if the current row is a data row (not header/footer)
+                if (e.Row.RowType == DataControlRowType.DataRow)
+                {
+                    // Find the DropDownList using its ID
+                    DropDownList GrdDdlExpenseCategory = (DropDownList)e.Row.FindControl("GrdDdlExpenseCategory");
+                    GrdDdlExpenseCategory.DataSource = (DataTable)ViewState["dtExpenseMaster"];
+                    GrdDdlExpenseCategory.DataTextField = "expense_name";
+                    GrdDdlExpenseCategory.DataValueField = "expense_id";
+                    GrdDdlExpenseCategory.DataBind();
+                    GrdDdlExpenseCategory.Items.Insert(0, new ListItem("-- Select --", ""));
+
+                    if (!Convert.IsDBNull(DataBinder.Eval(e.Row.DataItem, "expense_master_id")))
+                    {
+                        // Set the selected value based on the current row data
+                        GrdDdlExpenseCategory.SelectedValue = DataBinder.Eval(e.Row.DataItem, "expense_master_id").ToString();
+                    }
+
+                    DropDownList GrdDdlExpensePaymentMode = (DropDownList)e.Row.FindControl("GrdDdlExpensePaymentMode");
+                    GrdDdlExpensePaymentMode.DataSource = (DataTable)ViewState["dtPaymentMode"];
+                    GrdDdlExpensePaymentMode.DataTextField = "PayModeName";
+                    GrdDdlExpensePaymentMode.DataValueField = "PayModeId";
+                    GrdDdlExpensePaymentMode.DataBind();
+                    GrdDdlExpensePaymentMode.Items.Insert(0, new ListItem("-- Select --", ""));
+
+                    if (!Convert.IsDBNull(DataBinder.Eval(e.Row.DataItem, "payment_method")))
+                    {
+                        // Set the selected value based on the current row data
+                        GrdDdlExpensePaymentMode.SelectedValue = DataBinder.Eval(e.Row.DataItem, "payment_method").ToString();
+                    }
+
+                    TextBox GrdTxtExpenseDescription = (TextBox)e.Row.FindControl("GrdTxtExpenseDescription");
+
+                    if (!Convert.IsDBNull(DataBinder.Eval(e.Row.DataItem, "description")))
+                    {
+                        GrdTxtExpenseDescription.Text = DataBinder.Eval(e.Row.DataItem, "description").ToString();
+                    }
+
+                    TextBox GrdTxtExpenseAmount = (TextBox)e.Row.FindControl("GrdTxtExpenseAmount");
+
+                    if (!Convert.IsDBNull(DataBinder.Eval(e.Row.DataItem, "amount")))
+                    {
+                        GrdTxtExpenseAmount.Text = DataBinder.Eval(e.Row.DataItem, "amount").ToString();
+                        decimal Amount = 0.00M;
+                        Amount = Math.Round(Convert.ToDecimal(GrdTxtExpenseAmount.Text), 2);
+                        footerExpenseTotal += Amount;
+                    }
+                }
+
+                // Check if the current row being bound is the footer
+                if (e.Row.RowType == DataControlRowType.Footer)
+                {
+                    // Access cells by index and set text
+                    // You can use a calculated variable here
+                    if (footerExpenseTotal >= 0)
+                    {
+                        Label LblFooterExpenseTotal = (Label)e.Row.Cells[2].FindControl("LblFooterExpenseTotal");
+                        LblFooterExpenseTotal.Text = "Total Amount: " + Convert.ToString(footerExpenseTotal);
+                        //e.Row.Cells[2].Text = Convert.ToString(footerTotalQuantity);
+                        e.Row.Cells[2].CssClass = "alignFooterTextRight";
+
+                        LblFooterExpenseAmount.Text = footerExpenseTotal.ToString();
+                        LblFooterShortageAmount.Text = (Convert.ToDecimal(LblFooterTotalAmount.Text) - footerPayModeTotal + footerExpenseTotal).ToString();
+                    }
+                    else
+                    {
+                        //LblFooterShortageAmount.Text = "0.00";
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        protected void btnExpenseAddRow_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                Rebind_GridDeliveryInformation((DataTable)ViewState["dtDeliveryInfo"]);
+                GrdDeliveryInfo.DataSource = (DataTable)ViewState["dtDeliveryInfo"];
+                GrdDeliveryInfo.DataBind();
+
+                DataTable dt = new DataTable();
+
+                if (ViewState["dtExpenseInfo"] != null) // Retrieve the existing DataTable from ViewState
+                {
+                    // Capturing values before adding a new row
+                    dt = (DataTable)ViewState["dtExpenseInfo"];
+                    dt = Rebind_GridExpenses(dt);
+
+                    // Now add the new blank row to dt and rebind
+                    dt = AddNewRow(dt);
+                    ViewState["dtExpenseInfo"] = dt;
+                }
+
+                GrdExpenses.DataSource = (DataTable)ViewState["dtExpenseInfo"];
+                GrdExpenses.DataBind();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        protected void btnExpenseDeleteRow_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // Capturing values before deleting an existing row
+                DataTable dt = Rebind_GridExpenses((DataTable)ViewState["dtExpenseInfo"]);
+                bool isRowSelected = false;
+
+                if (dt != null) // Retrieve the existing DataTable from ViewState
+                {
+                reIterate:
+                    for (int i = 0; i < dt.Rows.Count; i++)
+                    {
+                        if (dt.Rows[i]["CheckBox"].ToString() == "True")
+                        {
+                            isRowSelected = true;
+                            dt.Rows[i].Delete();
+                            dt.AcceptChanges();
+                            goto reIterate;
+                        }
+                    }
+                }
+
+                if (isRowSelected == true)
+                {
+                    if (dt != null && dt.Rows.Count == 0)
+                        dt = AddNewRow(dt);
+
+                    ReCalculatePaymentTotal();
+                    ViewState["dtExpenseInfo"] = dt;
+                    GrdExpenses.DataSource = dt;
+                    GrdExpenses.DataBind();
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        private DataTable Rebind_GridExpenses(DataTable currentDt)
+        {
+            DataTable dt = currentDt; // (DataTable)ViewState["dtPaymentInfo"];
+
+            try
+            {
+                if (dt != null && dt.Columns.Contains("CheckBox") == false)
+                {
+                    dt.Columns.Add("CheckBox");
+                    dt.AcceptChanges();
+                }
+
+                for (int i = 0; i < GrdExpenses.Rows.Count; i++)
+                {
+                    HtmlInputCheckBox GrdCheckBoxSelect = (HtmlInputCheckBox)GrdExpenses.Rows[i].FindControl("GrdCheckBoxSelect");
+                    if (GrdCheckBoxSelect.Checked == true)
+                        dt.Rows[i]["CheckBox"] = true;
+
+                    DropDownList GrdDdlExpenseCategory = (DropDownList)GrdExpenses.Rows[i].FindControl("GrdDdlExpenseCategory");
+                    if (GrdDdlExpenseCategory.SelectedValue != "")
+                        dt.Rows[i]["expense_master_id"] = GrdDdlExpenseCategory.SelectedValue;
+
+                    DropDownList GrdDdlExpensePaymentMode = (DropDownList)GrdExpenses.Rows[i].FindControl("GrdDdlExpensePaymentMode");
+                    if (GrdDdlExpensePaymentMode.SelectedValue != "")
+                        dt.Rows[i]["payment_method"] = GrdDdlExpensePaymentMode.SelectedValue;
+
+                    TextBox GrdTxtExpenseDescription = (TextBox)GrdExpenses.Rows[i].FindControl("GrdTxtExpenseDescription");
+                    if (GrdTxtExpenseDescription.Text != "")
+                    {
+                        dt.Rows[i]["description"] = GrdTxtExpenseDescription.Text;
+                    }
+
+                    decimal Amount = 0.00M;
+                    TextBox GrdTxtExpenseAmount = (TextBox)GrdExpenses.Rows[i].FindControl("GrdTxtExpenseAmount");
+                    if (GrdTxtExpenseAmount.Text != "")
+                    {
+                        dt.Rows[i]["amount"] = GrdTxtExpenseAmount.Text;
+                        Amount = Math.Round(Convert.ToDecimal(GrdTxtExpenseAmount.Text), 2);
+                    }
+                    else
+                    {
+                        //dt.Rows[i]["Amount"] = Amount;
+                    }
+                }
+                dt.AcceptChanges();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            ViewState["dtExpenseInfo"] = dt;
+            return dt;
+        }
+
+        private void ReCalculatePaymentTotal()
+        {
+            // Re-calculate payment total to update shortage amount
+            foreach (GridViewRow row in GrdPaymentMode.Rows)
+            {
+                if (row.RowType == DataControlRowType.DataRow)
+                {
+                    DropDownList GrdDdlPaymentMode = (DropDownList)row.FindControl("GrdDdlPaymentMode"); // For TemplateFields
+                    TextBox GrdTxtAmount = (TextBox)row.FindControl("GrdTxtAmount");
+
+                    if (GrdDdlPaymentMode.SelectedValue != "")
+                    {
+                        footerPayModeTotal += Convert.ToDecimal(GrdTxtAmount.Text);
+                    }
+                }
+            }
+        }
+
+        private void ReCalculateExpenseTotal()
+        {
+            // Re-calculate payment total to update shortage amount
+            foreach (GridViewRow row in GrdExpenses.Rows)
+            {
+                if (row.RowType == DataControlRowType.DataRow)
+                {
+                    DropDownList GrdDdlExpensePaymentMode = (DropDownList)row.FindControl("GrdDdlExpensePaymentMode"); // For TemplateFields
+                    TextBox GrdTxtExpenseAmount = (TextBox)row.FindControl("GrdTxtExpenseAmount");
+
+                    if (GrdDdlExpensePaymentMode.SelectedValue != "")
+                    {
+                        footerExpenseTotal += Convert.ToDecimal(GrdTxtExpenseAmount.Text);
+                    }
+                }
             }
         }
     }

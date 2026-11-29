@@ -186,7 +186,8 @@
 
                     var totalAmount = $("[id*=LblFooterTotalAmount]").text();
                     //var FinalAmount = $("[id*=LblFooterFinalAmount]").text();
-                    $("[id*=LblFooterShortageAmount]").text((totalAmount - totalPayment).toFixed(2));
+                    var expenseAmount = parseFloat($("[id*=LblFooterExpenseAmount]").text());
+                    $("[id*=LblFooterShortageAmount]").text((totalAmount - totalPayment + expenseAmount).toFixed(2));
                 });
             });
         }
@@ -211,6 +212,42 @@
             });
         }
 
+        function calculateExpenseRunningTotal() {
+            $(document).ready(function () {
+                // Attach keypress event to TotalAmount textboxes
+                $("[id*=GrdExpenses] [id*=GrdTxtExpenseAmount]").on("keyup", function () {
+                    var totalExpenses = 0;
+                    var totalAmount = 0;
+                    var onlineAmount = 0;
+                    var FinalAmount = 0;
+                    var totalPayment = 0;
+
+                    // Iterate through all TotalAmount textboxes to calculate the total
+                    $("[id*=GrdExpenses] [id*=GrdTxtExpenseAmount]").each(function () {
+                        totalExpenses += parseFloat($(this).val()) || 0;
+                    });
+
+                    // Update the footer label with the expense total amount
+                    $("[id*=LblFooterExpenseTotal]").text("Total Amount: " + totalExpenses.toFixed(2));
+
+                    if (totalExpenses >= 0) {
+                        debugger;
+                        totalAmount = $("[id*=LblFooterTotalAmount]").text();
+                        onlineAmount = $("[id*=LblFooterOnlineAmount]").text();
+                        FinalAmount = $("[id*=LblFooterFinalAmount]").text();
+
+                        //FinalAmount = (totalAmount - onlineAmount) - totalExpenses;
+                        //$("[id*=LblFooterFinalAmount]").text(FinalAmount.toFixed(2));
+
+                        totalPayment = parseFloat($("[id*=LblFooterPaymentTotal]").text().replace("Total Amount: ", ""));
+
+                        $("[id*=LblFooterExpenseAmount]").text((totalExpenses).toFixed(2));
+                        $("[id*=LblFooterShortageAmount]").text((totalAmount - totalPayment + totalExpenses).toFixed(2));
+                    }
+                });
+            });
+        }
+
         //function pageLoad(sender, args) {
         // Call the functions to attach the events
         calculateTotalAmount();
@@ -218,6 +255,7 @@
         calculateOnlineRunningTotal();
         calculatePaymentRunningTotal();
         setOnlineAmountToPaymentGrid();
+        calculateExpenseRunningTotal();
         //}
     </script>
 
@@ -297,15 +335,16 @@
                             </asp:DropDownList>
                         </ItemTemplate>
                         <FooterTemplate>
-                            <asp:Button ID="btnAddRow" runat="server" Text="Add Row" OnClick="btnAddRow_Click" class="btn btn-secondary btn-sm" />
-                            <asp:Button ID="btnDeleteRow" runat="server" Text="Delete Row" OnClick="btnDeleteRow_Click" class="btn btn-secondary btn-sm" />
+                            <asp:Button ID="btnAddRow" runat="server" Text="Add Row" OnClick="btnAddRow_Click" class="btn btn-info btn-sm" />
+                            <asp:Button ID="btnDeleteRow" runat="server" Text="Delete Row" OnClick="btnDeleteRow_Click" class="btn btn-info btn-sm" />
                         </FooterTemplate>
                     </asp:TemplateField>
                     <asp:TemplateField HeaderText="Quantity" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
                         <ItemTemplate>
                             <asp:TextBox ID="GrdTxtQuantity" runat="server" TextMode="Number" EnableViewState="true"
                                 min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
-                                class="form-control form-control-sm alignRight" TabIndex="2"></asp:TextBox>
+                                class="form-control form-control-sm alignRight" TabIndex="2">
+                            </asp:TextBox>
                         </ItemTemplate>
                         <FooterTemplate>
                             <asp:Label ID="LblFooterTotalQuantity" runat="server" class="form-label alignFooterTextRight"></asp:Label>
@@ -315,7 +354,8 @@
                         <ItemTemplate>
                             <asp:TextBox ID="GrdTxtOnlineQty" runat="server" TextMode="Number" EnableViewState="true"
                                 min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
-                                class="form-control form-control-sm alignRight" TabIndex="3"></asp:TextBox>
+                                class="form-control form-control-sm alignRight" TabIndex="3">
+                            </asp:TextBox>
                         </ItemTemplate>
                         <FooterTemplate>
                             <asp:Label ID="LblFooterTotalOnlineQty" runat="server" class="form-label alignFooterTextRight"></asp:Label>
@@ -325,14 +365,16 @@
                         <ItemTemplate>
                             <asp:TextBox ID="GrdTxtPrice" runat="server" TextMode="Number" ReadOnly="true" EnableViewState="true"
                                 min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
-                                class="form-control form-control-sm alignRight" TabIndex="4"></asp:TextBox>
+                                class="form-control form-control-sm alignRight" TabIndex="4">
+                            </asp:TextBox>
                         </ItemTemplate>
                     </asp:TemplateField>
                     <asp:TemplateField HeaderText="Total Amount" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
                         <ItemTemplate>
                             <asp:TextBox ID="GrdTxtTotalAmount" runat="server" TextMode="Number" EnableViewState="true" ReadOnly="true"
                                 min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
-                                class="form-control form-control-sm alignRight" TabIndex="5"></asp:TextBox>
+                                class="form-control form-control-sm alignRight" TabIndex="5">
+                            </asp:TextBox>
                         </ItemTemplate>
                         <FooterTemplate>
                         </FooterTemplate>
@@ -367,15 +409,16 @@
                                     </asp:DropDownList>
                                 </ItemTemplate>
                                 <FooterTemplate>
-                                    <asp:Button ID="btnPaymentAddRow" runat="server" Text="Add Row" OnClick="btnPaymentAddRow_Click" class="btn btn-secondary btn-sm" />
-                                    <asp:Button ID="btnPaymentDeleteRow" runat="server" Text="Delete Row" OnClick="btnPaymentDeleteRow_Click" class="btn btn-secondary btn-sm" />
+                                    <asp:Button ID="btnPaymentAddRow" runat="server" Text="Add Row" OnClick="btnPaymentAddRow_Click" class="btn btn-info btn-sm" />
+                                    <asp:Button ID="btnPaymentDeleteRow" runat="server" Text="Delete Row" OnClick="btnPaymentDeleteRow_Click" class="btn btn-info btn-sm" />
                                 </FooterTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Amount" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
                                 <ItemTemplate>
                                     <asp:TextBox ID="GrdTxtAmount" runat="server" TextMode="Number" EnableViewState="true"
                                         min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
-                                        class="form-control form-control-sm alignRight" TabIndex="2"></asp:TextBox>
+                                        class="form-control form-control-sm alignRight" TabIndex="2">
+                                    </asp:TextBox>
                                 </ItemTemplate>
                                 <FooterTemplate>
                                     <asp:Label ID="LblFooterPaymentTotal" runat="server" class="form-label alignFooterTextRight"></asp:Label>
@@ -388,7 +431,8 @@
                     <asp:Label ID="LblRemarks" runat="server" Text="Remarks:" class="form-label"></asp:Label>
                     <br />
                     <asp:TextBox ID="TxtRemarks" runat="server" TextMode="MultiLine" EnableViewState="true" class="form-control form-control-sm"
-                        Style="margin: 2% 0% 0% 0%; width: 100%; height: 45%;" TabIndex="10"></asp:TextBox>
+                        Style="margin: 2% 0% 0% 0%; width: 100%; height: 45%;" TabIndex="10">
+                    </asp:TextBox>
                 </div>
                 <div class="col-3">
                     <ul class="list-group">
@@ -411,12 +455,70 @@
                             </span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span style="font-weight: 600;">Expense Amount:</span>
+                            <span class="badge bg-warning badge-pill">
+                                <asp:Label ID="LblFooterExpenseAmount" runat="server" class="form-label"></asp:Label>
+                            </span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
                             <span style="font-weight: 600;">Shortage Amount:</span>
                             <span class="badge bg-danger badge-pill">
                                 <asp:Label ID="LblFooterShortageAmount" runat="server" class="form-label"></asp:Label>
                             </span>
                         </li>
                     </ul>
+                </div>
+                <hr />
+            </div>
+            <div class="row">
+                <h4 id="ExpTitle"><span style="color: #2fa4e7 !important;">Expense Details</span></h4>
+                <div class="col-9">
+                    <asp:GridView ID="GrdExpenses" runat="server" AutoGenerateColumns="false" EnableViewState="true" ShowHeaderWhenEmpty="true"
+                        ShowFooter="true" OnRowDataBound="GrdExpenses_RowDataBound" Width="100%" CssClass="table table-striped table-bordered table-hover">
+                        <Columns>
+                            <asp:TemplateField HeaderText="" HeaderStyle-CssClass="bg-primary text-white" ItemStyle-HorizontalAlign="Center" ItemStyle-VerticalAlign="Middle">
+                                <ItemTemplate>
+                                    <div class="form-check">
+                                        <input id="GrdCheckBoxSelect" runat="server" class="form-check-input" type="checkbox" value="" tabindex="1">
+                                    </div>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Expense Category" HeaderStyle-CssClass="bg-primary text-white">
+                                <ItemTemplate>
+                                    <asp:DropDownList ID="GrdDdlExpenseCategory" runat="server" AutoPostBack="false" EnableViewState="true" class="form-select form-select-sm" TabIndex="2">
+                                    </asp:DropDownList>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:Button ID="btnExpenseAddRow" runat="server" Text="Add Row" OnClick="btnExpenseAddRow_Click" class="btn btn-info btn-sm" />
+                                    <asp:Button ID="btnExpenseDeleteRow" runat="server" Text="Delete Row" OnClick="btnExpenseDeleteRow_Click" class="btn btn-info btn-sm" />
+                                </FooterTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Description" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
+                                <ItemTemplate>
+                                    <asp:TextBox ID="GrdTxtExpenseDescription" runat="server" TextMode="SingleLine" EnableViewState="true"
+                                        class="form-control form-control-sm" TabIndex="3">
+                                    </asp:TextBox>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Payment Mode" HeaderStyle-CssClass="bg-primary text-white">
+                                <ItemTemplate>
+                                    <asp:DropDownList ID="GrdDdlExpensePaymentMode" runat="server" AutoPostBack="false" EnableViewState="true" class="form-select form-select-sm" TabIndex="4">
+                                    </asp:DropDownList>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Amount" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
+                                <ItemTemplate>
+                                    <asp:TextBox ID="GrdTxtExpenseAmount" runat="server" TextMode="Number" EnableViewState="true"
+                                        min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
+                                        class="form-control form-control-sm alignRight" TabIndex="5">
+                                    </asp:TextBox>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:Label ID="LblFooterExpenseTotal" runat="server" class="form-label alignFooterTextRight"></asp:Label>
+                                </FooterTemplate>
+                            </asp:TemplateField>
+                        </Columns>
+                    </asp:GridView>
                 </div>
                 <hr />
             </div>
