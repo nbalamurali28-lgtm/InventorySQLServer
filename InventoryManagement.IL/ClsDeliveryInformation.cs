@@ -108,7 +108,7 @@ namespace InventoryManagement.IL
                 int Delivery_ID = 0;
 
                 sqlQueryBuilder = new StringBuilder();
-                sqlQueryBuilder.Append("SELECT (MAX(IFNULL(DELIVERY_ID,0)) + 1) AS DELIVERY_ID FROM DELIVERY_INF;");
+                sqlQueryBuilder.Append("SELECT (MAX(ISNULL(DELIVERY_ID,0)) + 1) AS DELIVERY_ID FROM DELIVERY_INF;");
                 objMySqlCommand = new SqlCommand(sqlQueryBuilder.ToString());
 
                 DataTable dt = objUtilitiy.GetDataTable(objMySqlCommand);
@@ -125,12 +125,12 @@ namespace InventoryManagement.IL
 
                     // Master Table Query
                     sqlQueryBuilder = new StringBuilder();
-                    sqlQueryBuilder.Append("INSERT INTO delivery_inf (Delivery_ID, DeliveryDate, EmployeeID, Total_Amount, ");
-                    sqlQueryBuilder.Append("Total_Quantity, Remarks, CreatedBy, created_at) VALUES (@Delivery_ID, @DeliveryDate, ");
+                    sqlQueryBuilder.Append("INSERT INTO delivery_inf (DeliveryDate, EmployeeID, Total_Amount, ");
+                    sqlQueryBuilder.Append("Total_Quantity, Remarks, CreatedBy, created_at) VALUES (@DeliveryDate, ");
                     sqlQueryBuilder.Append("@EmployeeID, @Total_Amount, @Total_Quantity, @Remarks, @CreatedBy, @created_at);");
 
                     objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
-                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@Delivery_ID", Delivery_ID);
+                    //objUtilitiy.sqlCommand.Parameters.AddWithValue("@Delivery_ID", Delivery_ID);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@DeliveryDate", objDeliveryMaster.DeliveryDate);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@EmployeeID", objDeliveryMaster.EmployeeID);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@Total_Amount", objDeliveryMaster.TotalAmount);
