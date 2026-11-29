@@ -11,7 +11,7 @@ namespace InventoryManagement.IL
     {
         public ClsUtility objUtilitiy = new ClsUtility();
         StringBuilder sqlQueryBuilder;
-        SqlCommand objSqlCommand;
+        SqlCommand objMySqlCommand;
 
         public DataSet GetMasters()
         {
@@ -21,9 +21,9 @@ namespace InventoryManagement.IL
                 sqlQueryBuilder = new StringBuilder();
                 sqlQueryBuilder.Append("EXEC DEL_INF_GET_MASTERS;");
 
-                objSqlCommand = new SqlCommand(sqlQueryBuilder.ToString());
+                objMySqlCommand = new SqlCommand(sqlQueryBuilder.ToString());
 
-                ds = objUtilitiy.GetDataSet(objSqlCommand);
+                ds = objUtilitiy.GetDataSet(objMySqlCommand);
             }
             catch (Exception)
             {
@@ -41,11 +41,11 @@ namespace InventoryManagement.IL
                 sqlQueryBuilder = new StringBuilder();
                 sqlQueryBuilder.Append("EXEC DEL_INF_GET_DELIVERY_INFORMATION @DeliveryDate, @EmployeeId;");
 
-                objSqlCommand = new SqlCommand(sqlQueryBuilder.ToString());
-                objSqlCommand.Parameters.AddWithValue("@DeliveryDate", DeliveryDate);
-                objSqlCommand.Parameters.AddWithValue("@EmployeeId", EmployeeId);
+                objMySqlCommand = new SqlCommand(sqlQueryBuilder.ToString());
+                objMySqlCommand.Parameters.AddWithValue("@DeliveryDate", DeliveryDate);
+                objMySqlCommand.Parameters.AddWithValue("@EmployeeId", EmployeeId);
 
-                ds = objUtilitiy.GetDataSet(objSqlCommand);
+                ds = objUtilitiy.GetDataSet(objMySqlCommand);
             }
             catch (Exception)
             {
@@ -63,11 +63,11 @@ namespace InventoryManagement.IL
                 sqlQueryBuilder = new StringBuilder();
                 sqlQueryBuilder.Append("EXEC DEL_INF_DELIVERY_INFO_PAYMENTS_REPORT @FromDate, @ToDate;");
 
-                objSqlCommand = new SqlCommand(sqlQueryBuilder.ToString());
-                objSqlCommand.Parameters.AddWithValue("@FromDate", FromDate);
-                objSqlCommand.Parameters.AddWithValue("@ToDate", ToDate);
+                objMySqlCommand = new SqlCommand(sqlQueryBuilder.ToString());
+                objMySqlCommand.Parameters.AddWithValue("@FromDate", FromDate);
+                objMySqlCommand.Parameters.AddWithValue("@ToDate", ToDate);
 
-                dt = objUtilitiy.GetDataTable(objSqlCommand);
+                dt = objUtilitiy.GetDataTable(objMySqlCommand);
             }
             catch (Exception)
             {
@@ -85,11 +85,11 @@ namespace InventoryManagement.IL
                 sqlQueryBuilder = new StringBuilder();
                 sqlQueryBuilder.Append("EXEC DEL_INF_DELIVERY_INFO_PRODUCTS_REPORT @FromDate, @ToDate;");
 
-                objSqlCommand = new SqlCommand(sqlQueryBuilder.ToString());
-                objSqlCommand.Parameters.AddWithValue("@FromDate", FromDate);
-                objSqlCommand.Parameters.AddWithValue("@ToDate", ToDate);
+                objMySqlCommand = new SqlCommand(sqlQueryBuilder.ToString());
+                objMySqlCommand.Parameters.AddWithValue("@FromDate", FromDate);
+                objMySqlCommand.Parameters.AddWithValue("@ToDate", ToDate);
 
-                dt = objUtilitiy.GetDataTable(objSqlCommand);
+                dt = objUtilitiy.GetDataTable(objMySqlCommand);
             }
             catch (Exception)
             {
@@ -99,13 +99,23 @@ namespace InventoryManagement.IL
             return dt;
         }
 
-        public int InsertTransaction(ArrayList arrListDeliveryInfo, ArrayList arrListDeliveryDetail, ArrayList arrListPaymentDetail)
+        public int InsertTransaction(ArrayList arrListDeliveryInfo, ArrayList arrListDeliveryDetail, ArrayList arrListPaymentDetail, ArrayList arrListExpenseDetail)
         {
             int rowsAffected = 0;
 
             try
             {
                 int Delivery_ID = 0;
+
+                sqlQueryBuilder = new StringBuilder();
+                sqlQueryBuilder.Append("SELECT (MAX(IFNULL(DELIVERY_ID,0)) + 1) AS DELIVERY_ID FROM DELIVERY_INF;");
+                objMySqlCommand = new SqlCommand(sqlQueryBuilder.ToString());
+
+                DataTable dt = objUtilitiy.GetDataTable(objMySqlCommand);
+                if (dt != null && dt.Rows.Count > 0)
+                    Delivery_ID = Convert.ToInt32(dt.Rows[0]["DELIVERY_ID"]);
+                else
+                    Delivery_ID = 1; // Start from 1 if there are no records
 
                 objUtilitiy.BeginTransaction();
 
@@ -115,12 +125,12 @@ namespace InventoryManagement.IL
 
                     // Master Table Query
                     sqlQueryBuilder = new StringBuilder();
-                    sqlQueryBuilder.Append("INSERT INTO delivery_inf (DeliveryDate, EmployeeID, Total_Amount, ");
-                    sqlQueryBuilder.Append("Total_Quantity, Remarks, CreatedBy, created_at) ");
-                    sqlQueryBuilder.Append("OUTPUT INSERTED.Delivery_ID VALUES (@DeliveryDate, ");
+                    sqlQueryBuilder.Append("INSERT INTO delivery_inf (Delivery_ID, DeliveryDate, EmployeeID, Total_Amount, ");
+                    sqlQueryBuilder.Append("Total_Quantity, Remarks, CreatedBy, created_at) VALUES (@Delivery_ID, @DeliveryDate, ");
                     sqlQueryBuilder.Append("@EmployeeID, @Total_Amount, @Total_Quantity, @Remarks, @CreatedBy, @created_at);");
 
                     objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@Delivery_ID", Delivery_ID);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@DeliveryDate", objDeliveryMaster.DeliveryDate);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@EmployeeID", objDeliveryMaster.EmployeeID);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@Total_Amount", objDeliveryMaster.TotalAmount);
@@ -128,7 +138,7 @@ namespace InventoryManagement.IL
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@Remarks", objDeliveryMaster.Remarks);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@CreatedBy", objDeliveryMaster.CreatedBy);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@created_at", objDeliveryMaster.created_at);
-                    Delivery_ID = Convert.ToInt32(objUtilitiy.ExecuteScalarTransaction());
+                    rowsAffected += objUtilitiy.ExecuteNonQueryTransaction();
                 }
 
                 // Detail Table Query
@@ -174,6 +184,28 @@ namespace InventoryManagement.IL
                     rowsAffected += objUtilitiy.ExecuteNonQueryTransaction();
                 }
 
+                // Expense Table Query
+                sqlQueryBuilder = new StringBuilder();
+                sqlQueryBuilder.Append("INSERT INTO expense_transaction (expense_master_id, expense_date, amount, ");
+                sqlQueryBuilder.Append("description, payment_method, created_by, created_dt, Delivery_ID) VALUES (@expense_master_id, ");
+                sqlQueryBuilder.Append("@expense_date, @amount, @description, @payment_method, @created_by, @created_dt, @Delivery_ID);");
+
+                for (int i = 0; i < arrListExpenseDetail.Count; i++)
+                {
+                    ExpenseDetails objExpenseDetails = (ExpenseDetails)arrListExpenseDetail[i];
+
+                    objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@expense_master_id", objExpenseDetails.expense_master_id);
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@expense_date", objExpenseDetails.expense_date);
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@amount", objExpenseDetails.amount);
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@description", objExpenseDetails.description);
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@payment_method", objExpenseDetails.payment_method);
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@created_by", objExpenseDetails.created_by);
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@created_dt", objExpenseDetails.created_dt);
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@Delivery_ID", Delivery_ID);
+                    rowsAffected += objUtilitiy.ExecuteNonQueryTransaction();
+                }
+
                 objUtilitiy.CommitTransaction();
             }
             catch (Exception)
@@ -185,7 +217,7 @@ namespace InventoryManagement.IL
             return rowsAffected;
         }
 
-        public int UpdateTransaction(ArrayList arrListDeliveryInfo, ArrayList arrListDeliveryDetail, ArrayList arrListPaymentDetail)
+        public int UpdateTransaction(ArrayList arrListDeliveryInfo, ArrayList arrListDeliveryDetail, ArrayList arrListPaymentDetail, ArrayList arrListExpenseDetail)
         {
             int rowsAffected = 0;
 
@@ -273,6 +305,34 @@ namespace InventoryManagement.IL
                     rowsAffected += objUtilitiy.ExecuteNonQueryTransaction();
                 }
 
+                // Expense Table Query
+                sqlQueryBuilder = new StringBuilder();
+                sqlQueryBuilder.Append("DELETE FROM expense_transaction WHERE Delivery_ID = @Delivery_ID;");
+                objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
+                objUtilitiy.sqlCommand.Parameters.AddWithValue("@Delivery_ID", Delivery_ID);
+                rowsAffected += objUtilitiy.ExecuteNonQueryTransaction();
+
+                sqlQueryBuilder = new StringBuilder();
+                sqlQueryBuilder.Append("INSERT INTO expense_transaction (expense_master_id, expense_date, amount, ");
+                sqlQueryBuilder.Append("description, payment_method, created_by, created_dt, Delivery_ID) VALUES (@expense_master_id, ");
+                sqlQueryBuilder.Append("@expense_date, @amount, @description, @payment_method, @created_by, @created_dt, @Delivery_ID);");
+
+                for (int i = 0; i < arrListExpenseDetail.Count; i++)
+                {
+                    ExpenseDetails objExpenseDetails = (ExpenseDetails)arrListExpenseDetail[i];
+
+                    objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@expense_master_id", objExpenseDetails.expense_master_id);
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@expense_date", objExpenseDetails.expense_date);
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@amount", objExpenseDetails.amount);
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@description", objExpenseDetails.description);
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@payment_method", objExpenseDetails.payment_method);
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@created_by", objExpenseDetails.created_by);
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@created_dt", objExpenseDetails.created_dt);
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@Delivery_ID", objExpenseDetails.Delivery_ID);
+                    rowsAffected += objUtilitiy.ExecuteNonQueryTransaction();
+                }
+
                 objUtilitiy.CommitTransaction();
             }
             catch (Exception)
@@ -296,6 +356,7 @@ namespace InventoryManagement.IL
                 sqlQueryBuilder.Append("DELETE FROM delivery_inf WHERE Delivery_ID = @Delivery_ID;");
                 sqlQueryBuilder.Append("DELETE FROM delivery_item_details WHERE Delivery_ID = @Delivery_ID;");
                 sqlQueryBuilder.Append("DELETE FROM delivery_item_payment WHERE Delivery_ID = @Delivery_ID;");
+                sqlQueryBuilder.Append("DELETE FROM expense_transaction WHERE Delivery_ID = @Delivery_ID;");
 
                 objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
                 objUtilitiy.sqlCommand.Parameters.AddWithValue("@Delivery_ID", Delivery_ID);
@@ -365,6 +426,22 @@ namespace InventoryManagement.IL
         public string updated_at { get; set; }
         public string CreatedBy { get; set; }
         public string UpdatedBy { get; set; }
+        public string TransactionType { get; set; }
+    }
+
+    public class ExpenseDetails
+    {
+        public string expense_master_id { get; set; }
+        public string expense_date { get; set; }
+        public string amount { get; set; }
+        public string description { get; set; }
+        public string payment_method { get; set; }
+        public string reference_number { get; set; }
+        public string created_by { get; set; }
+        public string created_dt { get; set; }
+        public string updated_by { get; set; }
+        public string updated_dt { get; set; }
+        public string Delivery_ID { get; set; }
         public string TransactionType { get; set; }
     }
 }
