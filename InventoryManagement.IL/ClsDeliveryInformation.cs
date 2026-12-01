@@ -33,6 +33,26 @@ namespace InventoryManagement.IL
             return ds;
         }
 
+        public DataSet GetMastersDelivery()
+        {
+            DataSet ds;
+            try
+            {
+                sqlQueryBuilder = new StringBuilder();
+                sqlQueryBuilder.Append("EXEC DEL_INF_GET_MASTERS_DELIVERY;");
+
+                objMySqlCommand = new SqlCommand(sqlQueryBuilder.ToString());
+
+                ds = objUtilitiy.GetDataSet(objMySqlCommand);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return ds;
+        }
+
         public DataSet GetDeliveryDetails(string DeliveryDate, string EmployeeId)
         {
             DataSet ds;

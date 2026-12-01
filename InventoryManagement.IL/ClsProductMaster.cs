@@ -40,7 +40,7 @@ namespace InventoryManagement.IL
                 sqlQueryBuilder.Append("p.GasType, p.IsActive, p.available_out_delivery, p.FlexiPrice ");
                 sqlQueryBuilder.Append("FROM Product p ");
                 sqlQueryBuilder.Append("LEFT JOIN product_category pc ON p.category_id = pc.category_id ");
-                sqlQueryBuilder.Append("ORDER BY p.ProductName");
+                sqlQueryBuilder.Append("ORDER BY p.ProductID ASC");
 
                 objSqlCommand = new SqlCommand(sqlQueryBuilder.ToString());
                 dt = objUtility.GetDataTable(objSqlCommand);
@@ -97,7 +97,7 @@ namespace InventoryManagement.IL
                 objUtility.sqlCommand.Parameters.AddWithValue("@flexi_price", objProductMaster.FLEXI_PRICE ?? "NO");
 
                 rowsAffected += objUtility.ExecuteNonQueryTransaction();
-                objUtility.CommitTransaction();
+                    objUtility.CommitTransaction();
             }
             catch (Exception)
             {
