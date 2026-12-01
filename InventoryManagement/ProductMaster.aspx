@@ -53,16 +53,20 @@
                                 <div class="form-group">
                                     <label for="txtUnitPrice">Unit Price *</label>
                                     <asp:TextBox ID="txtUnitPrice" runat="server" CssClass="form-control" placeholder="0.00" TextMode="Number" Step="0.01"></asp:TextBox>
+                                    <!--
                                     <asp:RequiredFieldValidator ID="rfvUnitPrice" runat="server" ControlToValidate="txtUnitPrice"
                                         CssClass="text-danger" ErrorMessage="Unit Price is required"></asp:RequiredFieldValidator>
+                                    -->
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="txtStockQuantity">Stock Quantity *</label>
                                     <asp:TextBox ID="txtStockQuantity" runat="server" CssClass="form-control" placeholder="0" TextMode="Number"></asp:TextBox>
+                                    <!--
                                     <asp:RequiredFieldValidator ID="rfvStockQuantity" runat="server" ControlToValidate="txtStockQuantity"
                                         CssClass="text-danger" ErrorMessage="Stock Quantity is required"></asp:RequiredFieldValidator>
+                                    -->
                                 </div>
                             </div>
                         </div>

@@ -37,7 +37,7 @@ namespace InventoryManagement
                     LblDeliveryId.Visible = false;
 
                     // Load product details for product dropdown in gridview
-                    DataSet ds = objDeliveryInformation.GetMasters();
+                    DataSet ds = objDeliveryInformation.GetMastersDelivery();
                     if (ds != null && ds.Tables.Count > 0)
                     {
                         ViewState["dtProducts"] = ds.Tables[0];
@@ -893,7 +893,7 @@ namespace InventoryManagement
                         e.Row.Cells[2].CssClass = "alignFooterTextRight";
 
                         LblFooterExpenseAmount.Text = footerExpenseTotal.ToString();
-                        LblFooterShortageAmount.Text = (Convert.ToDecimal(LblFooterTotalAmount.Text) - footerPayModeTotal + footerExpenseTotal).ToString();
+                        LblFooterShortageAmount.Text = (Convert.ToDecimal(LblFooterTotalAmount.Text) - footerPayModeTotal - footerExpenseTotal).ToString();
                     }
                     else
                     {
@@ -1205,7 +1205,7 @@ namespace InventoryManagement
                         e.Row.Cells[2].CssClass = "alignFooterTextRight";
 
                         LblFooterExpenseAmount.Text = footerExpenseTotal.ToString();
-                        LblFooterShortageAmount.Text = (Convert.ToDecimal(LblFooterTotalAmount.Text) - footerPayModeTotal + footerExpenseTotal).ToString();
+                        LblFooterShortageAmount.Text = (Convert.ToDecimal(LblFooterTotalAmount.Text) - footerPayModeTotal - footerExpenseTotal).ToString();
                     }
                     else
                     {

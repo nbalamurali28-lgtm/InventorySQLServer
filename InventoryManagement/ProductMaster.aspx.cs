@@ -96,10 +96,14 @@ namespace InventoryManagement
                         PRODUCT_NAME = txtProductName.Text.Trim(),
                         CATEGORY_ID = int.Parse(ddlCategory.SelectedValue),
                         DESCRIPTION = txtDescription.Text.Trim(),
-                        UNIT_PRICE = decimal.Parse(txtUnitPrice.Text),
-                        STOCK_QUANTITY = int.Parse(txtStockQuantity.Text),
-                        REORDER_LEVEL = string.IsNullOrEmpty(txtReorderLevel.Text) ? 0 : int.Parse(txtReorderLevel.Text),
-                        WEIGHT = string.IsNullOrEmpty(txtWeight.Text) ? (decimal?)null : decimal.Parse(txtWeight.Text),
+                        //UNIT_PRICE = decimal.Parse(txtUnitPrice.Text),
+                        UNIT_PRICE = decimal.TryParse(txtUnitPrice.Text, out var up) ? up : 0,
+                        //STOCK_QUANTITY = int.Parse(txtStockQuantity.Text),
+                        STOCK_QUANTITY = int.TryParse(txtStockQuantity.Text, out var sq) ? sq : 0,
+                        //REORDER_LEVEL = string.IsNullOrEmpty(txtReorderLevel.Text) ? 0 : int.Parse(txtReorderLevel.Text),
+                        REORDER_LEVEL = string.IsNullOrEmpty(txtReorderLevel.Text) ? 0 : int.TryParse(txtReorderLevel.Text, out var rl) ? rl : 0,
+                        //WEIGHT = string.IsNullOrEmpty(txtWeight.Text) ? (decimal?)null : decimal.Parse(txtWeight.Text),
+                        WEIGHT = string.IsNullOrEmpty(txtWeight.Text) ? (decimal?)null : (decimal.TryParse(txtWeight.Text, out var w) ? w : (decimal?)null),
                         GAS_TYPE = txtGasType.Text.Trim(),
                         IS_ACTIVE = chkIsActive.Checked,
                         AVAILABLE_OUT_DELIVERY = chkAvailableOutDelivery.Checked ? "YES" : "NO",
@@ -107,6 +111,8 @@ namespace InventoryManagement
                         CREATED_BY = Session["UserID"] != null ? Session["UserID"].ToString() : "SYSTEM",
                         CREATED_AT = DateTime.Now
                     };
+// UPDATE branch example:
+// CREATE branch example:
 
                     int rowsAffected = objProductMaster.CreateProduct(objProd);
                     ShowResult(rowsAffected);
@@ -244,17 +250,17 @@ namespace InventoryManagement
                 return false;
             }
 
-            if (string.IsNullOrWhiteSpace(txtUnitPrice.Text) || !decimal.TryParse(txtUnitPrice.Text, out _))
-            {
-                ShowMessage("Valid Unit Price is required.", "warning");
-                return false;
-            }
+            //if (string.IsNullOrWhiteSpace(txtUnitPrice.Text) || !decimal.TryParse(txtUnitPrice.Text, out _))
+            //{
+                //ShowMessage("Valid Unit Price is required.", "warning");
+                //return false;
+            //}
 
-            if (string.IsNullOrWhiteSpace(txtStockQuantity.Text) || !int.TryParse(txtStockQuantity.Text, out _))
-            {
-                ShowMessage("Valid Stock Quantity is required.", "warning");
-                return false;
-            }
+            //if (string.IsNullOrWhiteSpace(txtStockQuantity.Text) || !int.TryParse(txtStockQuantity.Text, out _))
+            //{
+            //    ShowMessage("Valid Stock Quantity is required.", "warning");
+            //    return false;
+            //}
 
             return true;
         }
