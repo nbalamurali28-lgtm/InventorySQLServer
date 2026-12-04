@@ -19,19 +19,60 @@
 
     <style>
         body {
-            background-color: #f8f9fa;
+            background: url('Images/indane-gas-bg.jpg') center/cover no-repeat fixed;
             display: flex;
             align-items: center;
+            justify-content: center;
             height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
         .login-container {
-            max-width: 400px;
-            margin: auto;
-            padding: 20px;
+            max-width: 420px;
+            width: 100%;
+            padding: 40px;
             background: white;
-            border-radius: 10px;
-            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            box-shadow: 0px 8px 32px rgba(0, 0, 0, 0.2);
+            border-top: 4px solid #FF6B35;
+        }
+
+        .login-container h2 {
+            color: #003366;
+            font-weight: 600;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-label {
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 10px 15px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: #FF6B35;
+            box-shadow: 0 0 0 0.2rem rgba(255, 107, 53, 0.25);
+        }
+
+        .btn-primary {
+            background-color: #FF6B35;
+            border-color: #FF6B35;
+            padding: 10px;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #E55A24;
+            border-color: #E55A24;
         }
     </style>
 </head>
