@@ -13,6 +13,7 @@ namespace InventoryManagement.IL
 
         public int PRODUCT_ID { get; set; }
         public string PRODUCT_NAME { get; set; }
+        public string PRODUCT_CODE { get; set; }
         public int CATEGORY_ID { get; set; }
         public string DESCRIPTION { get; set; }
         public decimal UNIT_PRICE { get; set; }
@@ -35,7 +36,7 @@ namespace InventoryManagement.IL
             try
             {
                 sqlQueryBuilder = new StringBuilder();
-                sqlQueryBuilder.Append("SELECT p.ProductID, p.ProductName, p.category_id, pc.category_name, ");
+                sqlQueryBuilder.Append("SELECT p.ProductID, p.ProductName, p.ProductCode, p.category_id, pc.category_name, ");
                 sqlQueryBuilder.Append("p.Description, p.UnitPrice, p.StockQuantity, p.ReorderLevel, p.Weight, ");
                 sqlQueryBuilder.Append("p.GasType, p.IsActive, p.available_out_delivery, p.FlexiPrice ");
                 sqlQueryBuilder.Append("FROM Product p ");
@@ -78,13 +79,14 @@ namespace InventoryManagement.IL
                 objUtility.BeginTransaction();
 
                 sqlQueryBuilder = new StringBuilder();
-                sqlQueryBuilder.Append("INSERT INTO Product (ProductName, category_id, Description, UnitPrice, ");
+                sqlQueryBuilder.Append("INSERT INTO Product (ProductName, ProductCode, category_id, Description, UnitPrice, ");
                 sqlQueryBuilder.Append("StockQuantity, ReorderLevel, Weight, GasType, IsActive, available_out_delivery, FlexiPrice) ");
-                sqlQueryBuilder.Append("VALUES (@product_name, @category_id, @description, @unit_price, @stock_quantity, ");
+                sqlQueryBuilder.Append("VALUES (@product_name, @product_code, @category_id, @description, @unit_price, @stock_quantity, ");
                 sqlQueryBuilder.Append("@reorder_level, @weight, @gas_type, @is_active, @available_out_delivery, @flexi_price)");
 
                 objUtility.sqlCommand.CommandText = sqlQueryBuilder.ToString();
                 objUtility.sqlCommand.Parameters.AddWithValue("@product_name", objProductMaster.PRODUCT_NAME ?? string.Empty);
+                objUtility.sqlCommand.Parameters.AddWithValue("@product_code", objProductMaster.PRODUCT_CODE ?? string.Empty);
                 objUtility.sqlCommand.Parameters.AddWithValue("@category_id", objProductMaster.CATEGORY_ID);
                 objUtility.sqlCommand.Parameters.AddWithValue("@description", string.IsNullOrWhiteSpace(objProductMaster.DESCRIPTION) ? DBNull.Value : (object)objProductMaster.DESCRIPTION);
                 objUtility.sqlCommand.Parameters.AddWithValue("@unit_price", objProductMaster.UNIT_PRICE);
@@ -115,7 +117,7 @@ namespace InventoryManagement.IL
                 objUtility.BeginTransaction();
 
                 sqlQueryBuilder = new StringBuilder();
-                sqlQueryBuilder.Append("UPDATE Product SET ProductName = @product_name, category_id = @category_id, ");
+                sqlQueryBuilder.Append("UPDATE Product SET ProductName = @product_name, ProductCode = @product_code, category_id = @category_id, ");
                 sqlQueryBuilder.Append("Description = @description, UnitPrice = @unit_price, StockQuantity = @stock_quantity, ");
                 sqlQueryBuilder.Append("ReorderLevel = @reorder_level, Weight = @weight, GasType = @gas_type, IsActive = @is_active, ");
                 sqlQueryBuilder.Append("available_out_delivery = @available_out_delivery, FlexiPrice = @flexi_price ");
@@ -124,6 +126,7 @@ namespace InventoryManagement.IL
                 objUtility.sqlCommand.CommandText = sqlQueryBuilder.ToString();
                 objUtility.sqlCommand.Parameters.AddWithValue("@product_id", objProductMaster.PRODUCT_ID);
                 objUtility.sqlCommand.Parameters.AddWithValue("@product_name", objProductMaster.PRODUCT_NAME ?? string.Empty);
+                objUtility.sqlCommand.Parameters.AddWithValue("@product_code", objProductMaster.PRODUCT_CODE ?? string.Empty);
                 objUtility.sqlCommand.Parameters.AddWithValue("@category_id", objProductMaster.CATEGORY_ID);
                 objUtility.sqlCommand.Parameters.AddWithValue("@description", string.IsNullOrWhiteSpace(objProductMaster.DESCRIPTION) ? DBNull.Value : (object)objProductMaster.DESCRIPTION);
                 objUtility.sqlCommand.Parameters.AddWithValue("@unit_price", objProductMaster.UNIT_PRICE);
