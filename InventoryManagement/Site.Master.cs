@@ -19,18 +19,35 @@ namespace InventoryManagement
                     userNameDropdown.InnerText = Convert.ToString(Session["UserName"]);
                     LblUserRoleName.InnerText = "User Role: " + Convert.ToString(Session["UserRoleName"]);
 
-                    if (Convert.ToString(Session["UserRoleId"]) == "ROLE_ADMIN")
+                    switch (Convert.ToString(Session["UserRoleId"]))
                     {
-                        menuMasters.Visible = true;
-                        menuTransactions.Visible = true;
-                        menuDeliveryInfoAdmin.Visible = true;
-                        menuReports.Visible = true;
-                        menuToDoTasks.Visible = true;
-                    }
-                    else
-                    {
-                        menuTransactions.Visible = true;
-                        menuReports.Visible = true;
+                        case "ROLE_ADMIN":
+                            menuMasters.Visible = true;
+                            menuTransactions.Visible = true;
+                            menuDeliveryInfoAdmin.Visible = true;
+                            menuDeliveryInfoUser.Visible = true;
+                            menuExpenseTransactions.Visible = true;
+                            menuReports.Visible = true;
+                            menuToDoTasks.Visible = true;
+                            break;
+                        case "ROLE_DELIVER":
+                            menuTransactions.Visible = true;
+                            menuDeliveryInfoUser.Visible = true;
+                            break;
+                        case "ROLE_MANAGER":
+                            menuTransactions.Visible = true;
+                            menuDeliveryInfoUser.Visible = true;
+                            break;
+                        case "ROLE_OFFICE":
+                            menuTransactions.Visible = true;
+                            menuDeliveryInfoUser.Visible = true;
+                            break;
+                        case "ROLE_SALES":
+                            menuTransactions.Visible = true;
+                            menuDeliveryInfoUser.Visible = true;
+                            break;
+                        default:
+                            break;
                     }
                 }
             }

@@ -885,7 +885,7 @@ namespace InventoryManagement
                         e.Row.Cells[2].CssClass = "alignFooterTextRight";
 
                         LblFooterExpenseAmount.Text = footerExpenseTotal.ToString();
-                        LblFooterShortageAmount.Text = (Convert.ToDecimal(LblFooterTotalAmount.Text) - footerPayModeTotal + footerExpenseTotal).ToString();
+                        LblFooterShortageAmount.Text = (Convert.ToDecimal(LblFooterTotalAmount.Text) - footerPayModeTotal - footerExpenseTotal).ToString();
                     }
                     else
                     {
@@ -1197,7 +1197,7 @@ namespace InventoryManagement
                         e.Row.Cells[2].CssClass = "alignFooterTextRight";
 
                         LblFooterExpenseAmount.Text = footerExpenseTotal.ToString();
-                        LblFooterShortageAmount.Text = (Convert.ToDecimal(LblFooterTotalAmount.Text) - footerPayModeTotal + footerExpenseTotal).ToString();
+                        LblFooterShortageAmount.Text = (Convert.ToDecimal(LblFooterTotalAmount.Text) - footerPayModeTotal - footerExpenseTotal).ToString();
                     }
                     else
                     {

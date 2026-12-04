@@ -25,21 +25,21 @@
 
     <!-- Fallback script to check if jQuery and Bootstrap are loaded -->
     <script>
-        if (typeof jQuery === 'undefined') {
-            console.error('jQuery is not loaded. Please check the script reference.');
-        }
-        if (typeof bootstrap === 'undefined') {
-            console.error('Bootstrap is not loaded. Please check the script reference.');
-        }
-    </script>
+if (typeof jQuery === 'undefined') {
+    console.error('jQuery is not loaded. Please check the script reference.');
+}
+if (typeof bootstrap === 'undefined') {
+    console.error('Bootstrap is not loaded. Please check the script reference.');
+}
+</script>
 
     <script type="text/javascript">
-        function preventBack() {
-            window.history.forward();
-        }
-        setTimeout("preventBack()", 0);
-        window.onunload = function () { null };
-    </script>
+function preventBack() {
+    window.history.forward();
+}
+setTimeout("preventBack()", 0);
+window.onunload = function () { null };
+</script>
 
     <style>
         /* Chrome, Safari, Edge, Opera */
@@ -89,6 +89,7 @@
                                 <a class="dropdown-item" href="AreaMaster.aspx">Area Master</a>
                                 <a class="dropdown-item" href="CustomerMaster.aspx">Customer Master</a>
                                 <a class="dropdown-item" href="EmployeeMaster.aspx">Employee Master</a>
+                                <a class="dropdown-item" href="ExpensesMaster.aspx">Expense Master</a>
                                 <div class="dropdown-divider"></div>
                                 <a class="dropdown-item" href="GSTMaster.aspx">GST Master</a>
                                 <a class="dropdown-item" href="CategoryMaster.aspx">Product Category</a>
@@ -105,7 +106,8 @@
                             <div class="dropdown-menu">
                                 <%--<div class="dropdown-divider"></div>--%>
                                 <a id="menuDeliveryInfoAdmin" runat="server" visible="false" class="dropdown-item" href="DeliveryInformationAdmin.aspx">Delivery Information - Admin</a>
-                                <a class="dropdown-item" href="DeliveryInformationUser.aspx">Delivery Information - User</a>
+                                <a id="menuDeliveryInfoUser" runat="server" visible="false" class="dropdown-item" href="DeliveryInformationUser.aspx">Delivery Information - User</a>
+                                <a id="menuExpenseTransactions" runat="server" visible="false" class="dropdown-item" href="ExpenseTransactions.aspx">Expense Transactions</a>
                             </div>
                         </li>
                         <li id="menuReports" runat="server" visible="false" class="nav-item dropdown">

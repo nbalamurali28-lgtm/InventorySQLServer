@@ -1,12 +1,14 @@
 <%@ Page Title="Customer Master" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="CustomerMaster.aspx.cs" Inherits="InventoryManagement.CustomerMaster" %>
 
+<%@ Register Src="~/GridColumnFilter.ascx" TagPrefix="uc" TagName="GridColumnFilter" %>
+
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
     <!-- Load jQuery first -->
-<script src="Scripts/jquery-3.7.0.min.js"></script>
-<!-- Load Popper.js (required for Bootstrap dropdowns) -->
-<script src="Scripts/popper.min.js"></script>
-<!-- Load Bootstrap JavaScript -->
-<script src="Scripts/bootstrap.bundle.min.js"></script>
+    <script src="Scripts/jquery-3.7.0.min.js"></script>
+    <!-- Load Popper.js (required for Bootstrap dropdowns) -->
+    <script src="Scripts/popper.min.js"></script>
+    <!-- Load Bootstrap JavaScript -->
+    <script src="Scripts/bootstrap.bundle.min.js"></script>
 
     <style type="text/css">
         .pageBody {
@@ -26,6 +28,8 @@
         <h4 id="title"><%: Title %></h4>
 
         <div class="table-responsive">
+            <!-- Attach reusable column filter to GridView -->
+            <uc:GridColumnFilter ID="CustomerGridFilter" runat="server" TargetGridViewID="grdCustomerMaster" SkipColumnIndexes="0"></uc:GridColumnFilter>
             <asp:GridView ID="grdCustomerMaster" runat="server" AutoGenerateColumns="false" EnableViewState="true"
                 AllowSorting="true" AllowPaging="true" PageSize="6" DataKeyNames="customer_id"
                 OnRowEditing="grdCustomerMaster_RowEditing" OnRowUpdating="grdCustomerMaster_RowUpdating"
@@ -93,12 +97,15 @@
 
         <div class="container">
             <div class="row p-2">
-                <div class="col-2"><asp:Label ID="lblCustomerId" runat="server" Text="Customer Id" class="form-label"></asp:Label></div>
-                <div class="col-4"><asp:Label ID="lblCustomerIdValue" runat="server" CssClass="form-control form-control-sm"></asp:Label></div>
+                <div class="col-2">
+                    <asp:Label ID="lblCustomerId" runat="server" Text="Customer Id" class="form-label"></asp:Label></div>
+                <div class="col-4">
+                    <asp:Label ID="lblCustomerIdValue" runat="server" CssClass="form-control form-control-sm"></asp:Label></div>
                 <div class="col-6"></div>
             </div>
             <div class="row p-2">
-                <div class="col-2"><asp:Label ID="lblCustomerName" runat="server" Text="Customer Name" class="form-label"></asp:Label></div>
+                <div class="col-2">
+                    <asp:Label ID="lblCustomerName" runat="server" Text="Customer Name" class="form-label"></asp:Label></div>
                 <div class="col-4">
                     <asp:TextBox ID="txtCustomerName" runat="server" class="form-control form-control-sm"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvCustomerName" runat="server"
@@ -111,27 +118,36 @@
                 <div class="col-6"></div>
             </div>
             <div class="row p-2">
-                <div class="col-2"><asp:Label ID="lblContactPerson" runat="server" Text="Contact Person" class="form-label"></asp:Label></div>
-                <div class="col-4"><asp:TextBox ID="txtContactPerson" runat="server" class="form-control form-control-sm"></asp:TextBox></div>
+                <div class="col-2">
+                    <asp:Label ID="lblContactPerson" runat="server" Text="Contact Person" class="form-label"></asp:Label></div>
+                <div class="col-4">
+                    <asp:TextBox ID="txtContactPerson" runat="server" class="form-control form-control-sm"></asp:TextBox></div>
                 <div class="col-6"></div>
             </div>
             <div class="row p-2">
-                <div class="col-2"><asp:Label ID="lblPhone" runat="server" Text="Phone" class="form-label"></asp:Label></div>
-                <div class="col-4"><asp:TextBox ID="txtPhone" runat="server" class="form-control form-control-sm"></asp:TextBox></div>
+                <div class="col-2">
+                    <asp:Label ID="lblPhone" runat="server" Text="Phone" class="form-label"></asp:Label></div>
+                <div class="col-4">
+                    <asp:TextBox ID="txtPhone" runat="server" class="form-control form-control-sm"></asp:TextBox></div>
                 <div class="col-6"></div>
             </div>
             <div class="row p-2">
-                <div class="col-2"><asp:Label ID="lblEmail" runat="server" Text="Email" class="form-label"></asp:Label></div>
-                <div class="col-4"><asp:TextBox ID="txtEmail" runat="server" class="form-control form-control-sm"></asp:TextBox></div>
+                <div class="col-2">
+                    <asp:Label ID="lblEmail" runat="server" Text="Email" class="form-label"></asp:Label></div>
+                <div class="col-4">
+                    <asp:TextBox ID="txtEmail" runat="server" class="form-control form-control-sm"></asp:TextBox></div>
                 <div class="col-6"></div>
             </div>
             <div class="row p-2">
-                <div class="col-2"><asp:Label ID="lblGSTNumber" runat="server" Text="GST Number" class="form-label"></asp:Label></div>
-                <div class="col-4"><asp:TextBox ID="txtGSTNumber" runat="server" class="form-control form-control-sm"></asp:TextBox></div>
+                <div class="col-2">
+                    <asp:Label ID="lblGSTNumber" runat="server" Text="GST Number" class="form-label"></asp:Label></div>
+                <div class="col-4">
+                    <asp:TextBox ID="txtGSTNumber" runat="server" class="form-control form-control-sm"></asp:TextBox></div>
                 <div class="col-6"></div>
             </div>
             <div class="row p-2">
-                <div class="col-2"><asp:Label ID="lblArea" runat="server" Text="Area" class="form-label"></asp:Label></div>
+                <div class="col-2">
+                    <asp:Label ID="lblArea" runat="server" Text="Area" class="form-label"></asp:Label></div>
                 <div class="col-4">
                     <asp:DropDownList ID="ddlArea" runat="server" class="form-select form-select-sm"></asp:DropDownList>
                     <asp:RequiredFieldValidator ID="rfvArea" runat="server"
@@ -145,7 +161,8 @@
                 <div class="col-6"></div>
             </div>
             <div class="row p-2">
-                <div class="col-2"><asp:Label ID="lblStatus" runat="server" Text="Status" class="form-label"></asp:Label></div>
+                <div class="col-2">
+                    <asp:Label ID="lblStatus" runat="server" Text="Status" class="form-label"></asp:Label></div>
                 <div class="col-4">
                     <asp:DropDownList ID="ddlStatus" runat="server" class="form-select form-select-sm">
                         <asp:ListItem Text="Active" Value="1"></asp:ListItem>
@@ -155,8 +172,10 @@
                 <div class="col-6"></div>
             </div>
             <div class="row p-2">
-                <div class="col-2"><asp:Label ID="lblAddress" runat="server" Text="Address" class="form-label"></asp:Label></div>
-                <div class="col-4"><asp:TextBox ID="txtAddress" runat="server" TextMode="MultiLine" Rows="3" class="form-control form-control-sm"></asp:TextBox></div>
+                <div class="col-2">
+                    <asp:Label ID="lblAddress" runat="server" Text="Address" class="form-label"></asp:Label></div>
+                <div class="col-4">
+                    <asp:TextBox ID="txtAddress" runat="server" TextMode="MultiLine" Rows="3" class="form-control form-control-sm"></asp:TextBox></div>
                 <div class="col-6"></div>
             </div>
             <div class="row p-2">

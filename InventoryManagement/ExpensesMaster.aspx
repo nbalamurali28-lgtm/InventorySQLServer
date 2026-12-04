@@ -1,12 +1,14 @@
 <%@ Page Title="Expenses Master" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="ExpensesMaster.aspx.cs" Inherits="InventoryManagement.ExpensesMaster" %>
 
+<%@ Register Src="~/GridColumnFilter.ascx" TagPrefix="uc" TagName="GridColumnFilter" %>
+
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
     <!-- Load jQuery first -->
-<script src="Scripts/jquery-3.7.0.min.js"></script>
-<!-- Load Popper.js (required for Bootstrap dropdowns) -->
-<script src="Scripts/popper.min.js"></script>
-<!-- Load Bootstrap JavaScript -->
-<script src="Scripts/bootstrap.bundle.min.js"></script>
+    <script src="Scripts/jquery-3.7.0.min.js"></script>
+    <!-- Load Popper.js (required for Bootstrap dropdowns) -->
+    <script src="Scripts/popper.min.js"></script>
+    <!-- Load Bootstrap JavaScript -->
+    <script src="Scripts/bootstrap.bundle.min.js"></script>
 
     <style type="text/css">
         .pageBody {
@@ -26,6 +28,9 @@
         <h4 id="title"><%: Title %></h4>
 
         <div class="table-responsive">
+            <!-- Attach reusable column filter to GridView -->
+            <uc:GridColumnFilter ID="ExpenseGridFilter" runat="server" TargetGridViewID="grdExpenseMaster" SkipColumnIndexes="0"></uc:GridColumnFilter>
+
             <asp:GridView ID="grdExpenseMaster" runat="server" AutoGenerateColumns="false" EnableViewState="true"
                 AllowSorting="true" AllowPaging="true" PageSize="6" DataKeyNames="expense_id"
                 OnRowEditing="grdExpenseMaster_RowEditing" OnRowUpdating="grdExpenseMaster_RowUpdating"
@@ -69,12 +74,15 @@
 
         <div class="container">
             <div class="row p-2">
-                <div class="col-2"><asp:Label ID="lblexpense_id" runat="server" Text="Expense Id" class="form-label"></asp:Label></div>
-                <div class="col-4"><asp:Label ID="lblExpenseIdValue" runat="server" CssClass="form-control form-control-sm"></asp:Label></div>
+                <div class="col-2">
+                    <asp:Label ID="lblexpense_id" runat="server" Text="Expense Id" class="form-label"></asp:Label></div>
+                <div class="col-4">
+                    <asp:Label ID="lblExpenseIdValue" runat="server" CssClass="form-control form-control-sm"></asp:Label></div>
                 <div class="col-6"></div>
             </div>
             <div class="row p-2">
-                <div class="col-2"><asp:Label ID="lblExpenseCode" runat="server" Text="Expense Code" class="form-label"></asp:Label></div>
+                <div class="col-2">
+                    <asp:Label ID="lblExpenseCode" runat="server" Text="Expense Code" class="form-label"></asp:Label></div>
                 <div class="col-4">
                     <asp:TextBox ID="txtExpenseCode" runat="server" class="form-control form-control-sm"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvExpenseCode" runat="server"
@@ -87,7 +95,8 @@
                 <div class="col-6"></div>
             </div>
             <div class="row p-2">
-                <div class="col-2"><asp:Label ID="lblExpenseName" runat="server" Text="Expense Name" class="form-label"></asp:Label></div>
+                <div class="col-2">
+                    <asp:Label ID="lblExpenseName" runat="server" Text="Expense Name" class="form-label"></asp:Label></div>
                 <div class="col-4">
                     <asp:TextBox ID="txtExpenseName" runat="server" class="form-control form-control-sm"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvExpenseName" runat="server"
@@ -100,7 +109,8 @@
                 <div class="col-6"></div>
             </div>
             <div class="row p-2">
-                <div class="col-2"><asp:Label ID="lblStatus" runat="server" Text="Status" class="form-label"></asp:Label></div>
+                <div class="col-2">
+                    <asp:Label ID="lblStatus" runat="server" Text="Status" class="form-label"></asp:Label></div>
                 <div class="col-4">
                     <asp:DropDownList ID="ddlStatus" runat="server" class="form-select form-select-sm">
                         <asp:ListItem Text="Active" Value="1"></asp:ListItem>

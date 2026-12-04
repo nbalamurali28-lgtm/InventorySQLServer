@@ -1,5 +1,7 @@
 <%@ Page Title="User Master" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="UserMaster.aspx.cs" Inherits="InventoryManagement.UserMaster" %>
 
+<%@ Register Src="~/GridColumnFilter.ascx" TagPrefix="uc" TagName="GridColumnFilter" %>
+
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
     <!-- Load jQuery first -->
     <script src="Scripts/jquery-3.7.0.min.js"></script>
@@ -81,6 +83,8 @@
         </div>
 
         <div class="table-responsive">
+            <!-- Attach reusable column filter to GridView -->
+            <uc:GridColumnFilter ID="UserGridFilter" runat="server" TargetGridViewID="grdUserMaster" SkipColumnIndexes="0"></uc:GridColumnFilter>
             <asp:GridView ID="grdUserMaster" runat="server" AutoGenerateColumns="false"
                 DataKeyNames="user_id" OnRowDataBound="grdUserMaster_RowDataBound"
                 OnRowCommand="grdUserMaster_RowCommand"

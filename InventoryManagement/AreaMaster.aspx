@@ -1,5 +1,7 @@
 ﻿<%@ Page Title="Area Master" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="AreaMaster.aspx.cs" Inherits="InventoryManagement.AreaMaster" %>
 
+<%@ Register Src="~/GridColumnFilter.ascx" TagPrefix="uc" TagName="GridColumnFilter" %>
+
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
 
     <!-- Load jQuery first -->
@@ -20,6 +22,8 @@
         <h4 id="title"><%: Title %></h4>
 
         <div class="table-responsive">
+            <!-- Attach reusable column filter to GridView -->
+            <uc:GridColumnFilter ID="AreaGridFilter" runat="server" TargetGridViewID="grdAreaMaster" SkipColumnIndexes="0"></uc:GridColumnFilter>
             <asp:GridView ID="grdAreaMaster" runat="server" AutoGenerateColumns="false" EnableViewState="true"
                 AllowSorting="true" AllowPaging="true" DataKeyNames="area_id,area_name"
                 OnRowEditing="grdAreaMaster_RowEditing" OnRowUpdating="grdAreaMaster_RowUpdating"
@@ -138,25 +142,25 @@
         </div>
 
         <script>
-            function showSuccessMessage(message, alertType) {
-                // Set the message content dynamically
-                document.getElementById('successMessageContent').innerText = message;
-                if (alertType == "Error") {
-                    document.getElementById('successMessageModalLabel').innerText = alertType;
-                    document.getElementById('successMessageModalLabel').className = "modal-title text-danger";
-                    document.getElementById('btnAlert').className = "btn btn-danger";
-                }
-                // Show the modal
-                var modal = new bootstrap.Modal(document.getElementById('successMessageModal'));
-                modal.show();
-            }
+function showSuccessMessage(message, alertType) {
+    // Set the message content dynamically
+    document.getElementById('successMessageContent').innerText = message;
+    if (alertType == "Error") {
+        document.getElementById('successMessageModalLabel').innerText = alertType;
+        document.getElementById('successMessageModalLabel').className = "modal-title text-danger";
+        document.getElementById('btnAlert').className = "btn btn-danger";
+    }
+    // Show the modal
+    var modal = new bootstrap.Modal(document.getElementById('successMessageModal'));
+    modal.show();
+}
 
-            function showDeleteConfirmMessage() {
-                // Show the delete confirmation modal
-                var modal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
-                modal.show();
-            }
+function showDeleteConfirmMessage() {
+    // Show the delete confirmation modal
+    var modal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
+    modal.show();
+}
 
-        </script>
+</script>
     </main>
 </asp:Content>

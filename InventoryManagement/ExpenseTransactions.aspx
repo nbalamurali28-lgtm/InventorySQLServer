@@ -1,0 +1,238 @@
+﻿<%@ Page Title="Expense Transactions" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="ExpenseTransactions.aspx.cs" Inherits="InventoryManagement.ExpenseTransactions" %>
+
+<%@ Register Src="~/GridColumnFilter.ascx" TagPrefix="uc" TagName="GridColumnFilter" %>
+<asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
+    <!-- Load jQuery first -->
+    <script src="Scripts/jquery-3.7.0.min.js"></script>
+    <!-- Load Popper.js (required for Bootstrap dropdowns) -->
+    <script src="Scripts/popper.min.js"></script>
+    <!-- Load Bootstrap JavaScript -->
+    <script src="Scripts/bootstrap.bundle.min.js"></script>
+
+    <script>
+        function calculateExpenseRunningTotal() {
+            $(document).ready(function () {
+                // Attach keypress event to TotalAmount textboxes
+                $("[id*=GrdExpenses] [id*=GrdTxtExpenseAmount]").on("keyup", function () {
+                    var totalExpenses = 0;
+
+                    // Iterate through all TotalAmount textboxes to calculate the total
+                    $("[id*=GrdExpenses] [id*=GrdTxtExpenseAmount]").each(function () {
+                        totalExpenses += parseFloat($(this).val()) || 0;
+                    });
+
+                    // Update the footer label with the expense total amount
+                    $("[id*=LblFooterExpenseTotal]").text("Total Amount: " + totalExpenses.toFixed(2));
+                });
+            });
+        }
+
+        // Call the functions to attach the events
+        calculateExpenseRunningTotal();
+    </script>
+
+    <style type="text/css">
+        .pageBody {
+            width: 98%;
+            margin: 1% 0% 0% 1%;
+        }
+
+        .alignRight {
+            text-align: right;
+        }
+
+        .alignFooterTextRight {
+            /*padding: 1% 2.8% 0% 0% !important;*/
+            text-align: right !important;
+            font-weight: 500 !important;
+        }
+
+        .removeGridFooterBorder {
+            border-width: 0px !important;
+            border-style: none !important;
+        }
+    </style>
+
+    <main class="shadow p-3 mb-5 bg-white rounded pageBody">
+        <h4 id="title"><%: Title %></h4>
+
+        <div class="">
+            <div class="row p-2">
+                <div class="col-2" style="width: 10%;">
+                    <asp:Label ID="LblDate" runat="server" Text="Expense Date:" class="form-label" Style="vertical-align: middle;"></asp:Label>
+                </div>
+                <div class="col-2" style="width: 15%;">
+                    <asp:TextBox ID="TxtExpenseDate" runat="server" TextMode="Date" CssClass="form-control form-control-sm" TabIndex="1"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="RequiredFieldValidatorTxtExpenseDate" runat="server" ControlToValidate="TxtExpenseDate" ErrorMessage="Expense Date is required." CssClass="text-danger" Display="Dynamic" />
+                </div>
+                <div class="col-2" style="width: 10%;">
+                    <asp:Button ID="BtnView" runat="server" Text="View" OnClick="BtnView_Click" class="btn btn-primary btn-sm"></asp:Button>
+                </div>
+                <div class="col-2" style="width: 15%;">
+                    <asp:Label ID="LblExpense_Id" runat="server" Text="Expense ID:" class="form-label" Style="vertical-align: middle;" Visible="false"></asp:Label>
+                    <asp:Label ID="LblExpenseId" runat="server" Text="" class="form-label" Style="vertical-align: middle;" Visible="false"></asp:Label>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <!-- Attach reusable column filter to GrdExpenses (skipping column 0 checkbox) -->
+            <uc:GridColumnFilter ID="ExpenseGridFilter" runat="server" TargetGridViewID="GrdExpenses" SkipColumnIndexes="0"></uc:GridColumnFilter>
+
+            <asp:GridView ID="GrdExpenses" runat="server" AutoGenerateColumns="false" EnableViewState="true" ShowHeaderWhenEmpty="true"
+                ShowFooter="true" OnRowDataBound="GrdExpenses_RowDataBound" Width="100%" CssClass="table table-striped table-bordered table-hover">
+                <Columns>
+                    <asp:TemplateField HeaderText="" HeaderStyle-CssClass="bg-primary text-white" ItemStyle-HorizontalAlign="Center" ItemStyle-VerticalAlign="Middle">
+                        <ItemTemplate>
+                            <div class="form-check">
+                                <input id="GrdCheckBoxSelect" runat="server" class="form-check-input" type="checkbox" value="" tabindex="1">
+                            </div>
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField HeaderText="Expense Name" HeaderStyle-CssClass="bg-primary text-white">
+                        <ItemTemplate>
+                            <asp:DropDownList ID="GrdDdlExpenseName" runat="server" AutoPostBack="false" EnableViewState="true" class="form-select form-select-sm" TabIndex="2">
+                            </asp:DropDownList>
+                        </ItemTemplate>
+                        <FooterTemplate>
+                            <asp:Button ID="btnExpenseAddRow" runat="server" Text="Add Row" OnClick="btnExpenseAddRow_Click" class="btn btn-info btn-sm" />
+                            <asp:Button ID="btnExpenseDeleteRow" runat="server" Text="Delete Row" OnClick="btnExpenseDeleteRow_Click" class="btn btn-info btn-sm" />
+                        </FooterTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField HeaderText="Description" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
+                        <ItemTemplate>
+                            <asp:TextBox ID="GrdTxtExpenseDescription" runat="server" TextMode="SingleLine" EnableViewState="true"
+                                class="form-control form-control-sm" TabIndex="3">
+                            </asp:TextBox>
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField HeaderText="Payment Mode" HeaderStyle-CssClass="bg-primary text-white">
+                        <ItemTemplate>
+                            <asp:DropDownList ID="GrdDdlExpensePaymentMode" runat="server" AutoPostBack="false" EnableViewState="true" class="form-select form-select-sm" TabIndex="4">
+                            </asp:DropDownList>
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField HeaderText="Amount" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
+                        <ItemTemplate>
+                            <asp:TextBox ID="GrdTxtExpenseAmount" runat="server" TextMode="Number" EnableViewState="true"
+                                min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
+                                class="form-control form-control-sm alignRight" TabIndex="5">
+                            </asp:TextBox>
+                        </ItemTemplate>
+                        <FooterTemplate>
+                            <asp:Label ID="LblFooterExpenseTotal" runat="server" class="form-label alignFooterTextRight"></asp:Label>
+                        </FooterTemplate>
+                    </asp:TemplateField>
+                </Columns>
+            </asp:GridView>
+            <hr />
+        </div>
+
+        <div class="text-center">
+            <div class="row p-2">
+                <div class="col-12">
+                    <asp:Button ID="BtnSave" runat="server" Text="Save" OnClick="BtnSave_Click" class="btn btn-primary btn-sm" />
+                    <asp:Button ID="BtnModify" runat="server" Text="Modify" OnClick="BtnModify_Click" class="btn btn-primary btn-sm" />
+                    <asp:Button ID="BtnDelete" runat="server" Text="Delete" OnClientClick="showDeleteConfirmMessage(); return false;" OnClick="BtnDelete_Click" class="btn btn-danger btn-sm" />
+                    <asp:Button ID="BtnReset" runat="server" Text="Reset" OnClick="BtnReset_Click" class="btn btn-secondary btn-sm" />
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="mandatoryMessageModal" tabindex="-1" aria-labelledby="mandatoryMessageModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title text-danger" id="mandatoryMessageModalLabel">Please fill the mandatory field!</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p id="mandatoryMessageContent">This is a mandatory message.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="successMessageModal" tabindex="-1" aria-labelledby="successMessageModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title text-success" id="successMessageModalLabel">Success!</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p id="successMessageContent">Saved successfully!</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button id="btnAlert" type="button" class="btn btn-success" data-bs-dismiss="modal">OK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title text-danger" id="confirmDeleteModalLabel">Confirm Delete</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Are you sure you want to delete this record?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button id="btnConfirmDelete" type="button" class="btn btn-danger">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <asp:HiddenField ID="HFieldTransactionType" runat="server" />
+        </div>
+        <script>
+            function showMandatoryMessage(message) {
+                // Set the message content dynamically
+                document.getElementById('mandatoryMessageContent').innerText = message;
+                // Show the modal
+                var modal = new bootstrap.Modal(document.getElementById('mandatoryMessageModal'));
+                modal.show();
+            }
+
+            function showSuccessMessage(message, alertType) {
+                // Set the message content dynamically
+                document.getElementById('successMessageContent').innerText = message;
+                if (alertType == "Error") {
+                    document.getElementById('successMessageModalLabel').innerText = alertType;
+                    document.getElementById('successMessageModalLabel').className = "modal-title text-danger";
+                    document.getElementById('btnAlert').className = "btn btn-danger";
+                }
+                // Show the modal
+                var modal = new bootstrap.Modal(document.getElementById('successMessageModal'));
+                modal.show();
+            }
+
+            function showDeleteConfirmMessage() {
+                // Show the delete confirmation modal
+                var modal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
+                modal.show();
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                document.getElementById('btnConfirmDelete').addEventListener('click', function () {
+                    __doPostBack('<%= BtnDelete.UniqueID %>', '');
+                });
+            });
+
+            // Trigger Reset button click when OK button in successMessageModal is clicked
+            document.getElementById('btnAlert').addEventListener('click', function () {
+                document.getElementById('<%= BtnView.ClientID %>').click();
+            });
+
+        </script>
+    </main>
+</asp:Content>

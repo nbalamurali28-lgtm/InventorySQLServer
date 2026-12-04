@@ -187,7 +187,7 @@
                     var totalAmount = $("[id*=LblFooterTotalAmount]").text();
                     //var FinalAmount = $("[id*=LblFooterFinalAmount]").text();
                     var expenseAmount = parseFloat($("[id*=LblFooterExpenseAmount]").text());
-                    $("[id*=LblFooterShortageAmount]").text((totalAmount - totalPayment + expenseAmount).toFixed(2));
+                    $("[id*=LblFooterShortageAmount]").text((totalAmount - totalPayment - expenseAmount).toFixed(2));
                 });
             });
         }
@@ -242,7 +242,7 @@
                         totalPayment = parseFloat($("[id*=LblFooterPaymentTotal]").text().replace("Total Amount: ", ""));
 
                         $("[id*=LblFooterExpenseAmount]").text((totalExpenses).toFixed(2));
-                        $("[id*=LblFooterShortageAmount]").text((totalAmount - totalPayment + totalExpenses).toFixed(2));
+                        $("[id*=LblFooterShortageAmount]").text((totalAmount - totalPayment - totalExpenses).toFixed(2));
                     }
                 });
             });

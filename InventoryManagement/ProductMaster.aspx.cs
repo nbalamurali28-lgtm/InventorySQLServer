@@ -67,6 +67,7 @@ namespace InventoryManagement
                     {
                         PRODUCT_ID = editId,
                         PRODUCT_NAME = txtProductName.Text.Trim(),
+                        PRODUCT_CODE = txtProductCode.Text.Trim(),
                         CATEGORY_ID = int.TryParse(ddlCategory.SelectedValue, out var cid) ? cid : 0,
                         DESCRIPTION = txtDescription.Text.Trim(),
                         UNIT_PRICE = decimal.TryParse(txtUnitPrice.Text, out var up) ? up : 0m,
@@ -94,6 +95,7 @@ namespace InventoryManagement
                     var objProd = new ClsProductMaster
                     {
                         PRODUCT_NAME = txtProductName.Text.Trim(),
+                        PRODUCT_CODE = txtProductCode.Text.Trim(),
                         CATEGORY_ID = int.Parse(ddlCategory.SelectedValue),
                         DESCRIPTION = txtDescription.Text.Trim(),
                         //UNIT_PRICE = decimal.Parse(txtUnitPrice.Text),
@@ -147,6 +149,7 @@ namespace InventoryManagement
                 {
                     var r = rows[0];
                     txtProductName.Text = r["ProductName"] != DBNull.Value ? r["ProductName"].ToString() : string.Empty;
+                    txtProductCode.Text = r["ProductCode"] != DBNull.Value ? r["ProductCode"].ToString() : string.Empty;
                     ddlCategory.SelectedValue = r["category_id"] != DBNull.Value ? r["category_id"].ToString() : "";
                     txtDescription.Text = r["Description"] != DBNull.Value ? r["Description"].ToString() : string.Empty;
                     txtUnitPrice.Text = r["UnitPrice"] != DBNull.Value ? Convert.ToDecimal(r["UnitPrice"]).ToString("0.00") : "0.00";
@@ -186,6 +189,7 @@ namespace InventoryManagement
                 {
                     PRODUCT_ID = productId,
                     PRODUCT_NAME = txtName != null ? txtName.Text.Trim() : string.Empty,
+                    PRODUCT_CODE = txtProductCode != null ? txtProductCode.Text.Trim() : string.Empty,
                     UNIT_PRICE = txtUnitPrice != null && decimal.TryParse(txtUnitPrice.Text, out var up) ? up : 0m,
                     STOCK_QUANTITY = txtStockQty != null && int.TryParse(txtStockQty.Text, out var sq) ? sq : 0,
                     IS_ACTIVE = chkActive != null && chkActive.Checked,
@@ -268,6 +272,7 @@ namespace InventoryManagement
         private void ClearControls()
         {
             txtProductName.Text = "";
+            txtProductCode.Text = "";
             ddlCategory.SelectedValue = "";
             txtDescription.Text = "";
             txtUnitPrice.Text = "";
