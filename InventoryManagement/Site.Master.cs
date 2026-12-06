@@ -25,7 +25,7 @@ namespace InventoryManagement
                             menuMasters.Visible = true;
                             menuTransactions.Visible = true;
                             menuDeliveryInfoAdmin.Visible = true;
-                            menuDeliveryInfoUser.Visible = true;
+                            menuDeliveryInfoUser.Visible = false;
                             menuExpenseTransactions.Visible = true;
                             menuReports.Visible = true;
                             menuToDoTasks.Visible = true;

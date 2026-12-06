@@ -33,7 +33,7 @@
         function calculateRunningTotal() {
             $(document).ready(function () {
                 // Attach keypress event to Quantity textboxes
-                $("[id*=GrdDeliveryInfo] [id*=GrdTxtQuantity]").on("keyup", function () {
+                $("[id*=GrdDeliveryInfo] [id*=GrdTxtQuantity], [id*=GrdDeliveryInfo] [id*=GrdTxtPrice]").on("keyup", function () {
                     var totalQuantity = 0;
                     var onlineQuantity = 0;
                     var totalAmount = 0;
@@ -259,6 +259,61 @@
         //}
     </script>
 
+    <script type="text/javascript">
+        function checkDuplicateProduct(gridViewId, ddl) {
+            var selectedValue = ddl.value;
+
+            // Ignore empty/default placeholder selection
+            if (selectedValue === "" || selectedValue === "0") {
+                return true;
+            }
+
+            // Get the parent GridView table
+            var grid;
+            debugger;
+            if (gridViewId == "GrdDeliveryInfo") {
+                grid = document.getElementById('<%= GrdDeliveryInfo.ClientID %>');
+            } else if (gridViewId == "GrdPaymentMode") {
+                grid = document.getElementById('<%= GrdPaymentMode.ClientID %>');
+            } else if (gridViewId == "GrdExpenses") {
+                grid = document.getElementById('<%= GrdExpenses.ClientID %>');
+            }
+
+            if (!grid) return true;
+
+            // Find all product dropdowns inside the GridView
+            var dropdowns;
+            var duplicateCount = 0;
+
+            if (gridViewId == "GrdDeliveryInfo") {
+                dropdowns = grid.querySelectorAll("select[id*='GrdDdlProduct']");
+            } else if (gridViewId == "GrdPaymentMode") {
+                dropdowns = grid.querySelectorAll("select[id*='GrdDdlPaymentMode']");
+            } else if (gridViewId == "GrdExpenses") {
+                dropdowns = grid.querySelectorAll("select[id*='GrdDdlExpenseCategory']");
+            }
+
+            for (var i = 0; i < dropdowns.length; i++) {
+                if (dropdowns[i].value === selectedValue) {
+                    duplicateCount++;
+                }
+            }
+
+            if (duplicateCount > 1) {
+                var productText = ddl.options[ddl.selectedIndex].text;
+                //alert("Duplicate entry: '" + productText + "' is already selected in another row.");
+                showErrorMessage("Duplicate Entry: '" + productText + "' is already selected in another row.");
+
+                // Reset the newly changed dropdown back to default
+                ddl.value = ""; // Change to "0" if your default item value is "0"
+                ddl.focus();
+                return false;
+            }
+
+            return true;
+        }
+    </script>
+
     <style type="text/css">
         .pageBody {
             width: 98%;
@@ -331,8 +386,9 @@
                     <asp:TemplateField HeaderText="Product" HeaderStyle-CssClass="bg-primary text-white">
                         <ItemTemplate>
                             <asp:DropDownList ID="GrdDdlProduct" runat="server" AutoPostBack="true" OnSelectedIndexChanged="GrdDdlProduct_SelectedIndexChanged"
-                                EnableViewState="true" class="form-select form-select-sm" TabIndex="1">
+                                EnableViewState="true" class="form-select form-select-sm" TabIndex="1" onchange="if (!checkDuplicateProduct('GrdDeliveryInfo',this)) return false;">
                             </asp:DropDownList>
+                            <asp:HiddenField ID="GrdHdnFieldFlexiPrice" runat="server" EnableViewState="true" />
                         </ItemTemplate>
                         <FooterTemplate>
                             <asp:Button ID="btnAddRow" runat="server" Text="Add Row" OnClick="btnAddRow_Click" class="btn btn-info btn-sm" />
@@ -405,7 +461,8 @@
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Payment Mode" HeaderStyle-CssClass="bg-primary text-white">
                                 <ItemTemplate>
-                                    <asp:DropDownList ID="GrdDdlPaymentMode" runat="server" AutoPostBack="false" EnableViewState="true" class="form-select form-select-sm" TabIndex="1">
+                                    <asp:DropDownList ID="GrdDdlPaymentMode" runat="server" AutoPostBack="false" EnableViewState="true"
+                                        class="form-select form-select-sm" TabIndex="1" onchange="if (!checkDuplicateProduct('GrdPaymentMode',this)) return false;">
                                     </asp:DropDownList>
                                 </ItemTemplate>
                                 <FooterTemplate>
@@ -472,7 +529,7 @@
             </div>
             <div class="row">
                 <h4 id="ExpTitle"><span style="color: #2fa4e7 !important;">Expense Details</span></h4>
-                <div class="col-9">
+                <div class="col-12">
                     <asp:GridView ID="GrdExpenses" runat="server" AutoGenerateColumns="false" EnableViewState="true" ShowHeaderWhenEmpty="true"
                         ShowFooter="true" OnRowDataBound="GrdExpenses_RowDataBound" Width="100%" CssClass="table table-striped table-bordered table-hover">
                         <Columns>
@@ -485,7 +542,8 @@
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Expense Category" HeaderStyle-CssClass="bg-primary text-white">
                                 <ItemTemplate>
-                                    <asp:DropDownList ID="GrdDdlExpenseCategory" runat="server" AutoPostBack="false" EnableViewState="true" class="form-select form-select-sm" TabIndex="2">
+                                    <asp:DropDownList ID="GrdDdlExpenseCategory" runat="server" AutoPostBack="false" EnableViewState="true"
+                                        class="form-select form-select-sm" TabIndex="2" onchange="if (!checkDuplicateProduct('GrdExpenses',this)) return false;">
                                     </asp:DropDownList>
                                 </ItemTemplate>
                                 <FooterTemplate>
@@ -517,6 +575,13 @@
                                     <asp:Label ID="LblFooterExpenseTotal" runat="server" class="form-label alignFooterTextRight"></asp:Label>
                                 </FooterTemplate>
                             </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Comments" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
+                                <ItemTemplate>
+                                    <asp:TextBox ID="GrdTxtExpenseComments" runat="server" TextMode="SingleLine" EnableViewState="true"
+                                        class="form-control form-control-sm" TabIndex="6">
+                                    </asp:TextBox>
+                                </ItemTemplate>
+                            </asp:TemplateField>
                         </Columns>
                     </asp:GridView>
                 </div>
@@ -544,6 +609,23 @@
                     </div>
                     <div class="modal-body">
                         <p id="mandatoryMessageContent">This is a mandatory message.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="errorMessageModal" tabindex="-1" aria-labelledby="mandatoryMessageModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title text-danger" id="errorMessageModalLabel">Error!</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p id="errorMessageContent">This is a error message.</p>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
@@ -596,6 +678,14 @@
                 document.getElementById('mandatoryMessageContent').innerText = message;
                 // Show the modal
                 var modal = new bootstrap.Modal(document.getElementById('mandatoryMessageModal'));
+                modal.show();
+            }
+
+            function showErrorMessage(message) {
+                // Set the message content dynamically
+                document.getElementById('errorMessageContent').innerText = message;
+                // Show the modal
+                var modal = new bootstrap.Modal(document.getElementById('errorMessageModal'));
                 modal.show();
             }
 

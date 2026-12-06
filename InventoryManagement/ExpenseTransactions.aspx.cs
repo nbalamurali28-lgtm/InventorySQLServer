@@ -73,7 +73,7 @@ namespace InventoryManagement
 
                 ArrayList arrListExpenseDetail = new ArrayList();
                 StringBuilder sqlQueryBuilder = new StringBuilder();
-                string CreatedBy = Convert.ToString(Session["UserName"]);
+                string CreatedBy = Convert.ToString(Session["UserId"]);
                 string CreatedOn = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
 
                 // Expense Details - Iterate through each row of the gridview and capture the values
@@ -86,6 +86,8 @@ namespace InventoryManagement
                         DropDownList GrdDdlExpensePaymentMode = (DropDownList)row.FindControl("GrdDdlExpensePaymentMode"); // For TemplateFields
                         TextBox GrdTxtExpenseDescription = (TextBox)row.FindControl("GrdTxtExpenseDescription");
                         TextBox GrdTxtExpenseAmount = (TextBox)row.FindControl("GrdTxtExpenseAmount");
+                        GrdTxtExpenseAmount.Text = (GrdTxtExpenseAmount.Text == "") ? "0" : GrdTxtExpenseAmount.Text;
+                        TextBox GrdTxtExpenseComments = (TextBox)row.FindControl("GrdTxtExpenseComments");
 
                         if (GrdDdlExpenseName.SelectedValue != "" && GrdDdlExpensePaymentMode.SelectedValue != "" && GrdTxtExpenseAmount.Text != "")
                         {
@@ -96,6 +98,7 @@ namespace InventoryManagement
                             objExpenseInfo.payment_method = GrdDdlExpensePaymentMode.SelectedValue;
                             objExpenseInfo.created_by = CreatedBy;
                             objExpenseInfo.created_dt = CreatedOn;
+                            objExpenseInfo.Comments = GrdTxtExpenseComments.Text.Trim();
                             arrListExpenseDetail.Add(objExpenseInfo);
                         }
                     }
@@ -124,7 +127,7 @@ namespace InventoryManagement
 
                 ArrayList arrListExpenseDetail = new ArrayList();
                 StringBuilder sqlQueryBuilder = new StringBuilder();
-                string CreatedBy = Convert.ToString(Session["UserName"]);
+                string CreatedBy = Convert.ToString(Session["UserId"]);
                 string CreatedOn = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
 
                 // Expense Details - Iterate through each row of the gridview and capture the values
@@ -137,6 +140,8 @@ namespace InventoryManagement
                         DropDownList GrdDdlExpensePaymentMode = (DropDownList)row.FindControl("GrdDdlExpensePaymentMode"); // For TemplateFields
                         TextBox GrdTxtExpenseDescription = (TextBox)row.FindControl("GrdTxtExpenseDescription");
                         TextBox GrdTxtExpenseAmount = (TextBox)row.FindControl("GrdTxtExpenseAmount");
+                        GrdTxtExpenseAmount.Text = (GrdTxtExpenseAmount.Text == "") ? "0" : GrdTxtExpenseAmount.Text;
+                        TextBox GrdTxtExpenseComments = (TextBox)row.FindControl("GrdTxtExpenseComments");
 
                         if (GrdDdlExpenseName.SelectedValue != "" && GrdDdlExpensePaymentMode.SelectedValue != "" && GrdTxtExpenseAmount.Text != "")
                         {
@@ -148,6 +153,7 @@ namespace InventoryManagement
                             objExpenseInfo.payment_method = GrdDdlExpensePaymentMode.SelectedValue;
                             objExpenseInfo.created_by = CreatedBy;
                             objExpenseInfo.created_dt = CreatedOn;
+                            objExpenseInfo.Comments = GrdTxtExpenseComments.Text.Trim();
                             arrListExpenseDetail.Add(objExpenseInfo);
                         }
                     }
@@ -314,6 +320,12 @@ namespace InventoryManagement
                         decimal Amount = 0.00M;
                         Amount = Math.Round(Convert.ToDecimal(GrdTxtExpenseAmount.Text), 2);
                         footerExpenseTotal += Amount;
+                    }
+
+                    TextBox GrdTxtExpenseComments = (TextBox)e.Row.FindControl("GrdTxtExpenseComments");
+                    if (!Convert.IsDBNull(DataBinder.Eval(e.Row.DataItem, "Comments")))
+                    {
+                        GrdTxtExpenseComments.Text = DataBinder.Eval(e.Row.DataItem, "Comments").ToString();
                     }
                 }
 

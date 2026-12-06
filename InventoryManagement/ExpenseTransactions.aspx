@@ -77,7 +77,7 @@
 
         <div class="table-responsive">
             <!-- Attach reusable column filter to GrdExpenses (skipping column 0 checkbox) -->
-            <uc:GridColumnFilter ID="ExpenseGridFilter" runat="server" TargetGridViewID="GrdExpenses" SkipColumnIndexes="0"></uc:GridColumnFilter>
+            <uc:GridColumnFilter ID="ExpenseGridFilter" runat="server" TargetGridViewID="GrdExpenses" SkipColumnIndexes="0,2,4,5"></uc:GridColumnFilter>
 
             <asp:GridView ID="GrdExpenses" runat="server" AutoGenerateColumns="false" EnableViewState="true" ShowHeaderWhenEmpty="true"
                 ShowFooter="true" OnRowDataBound="GrdExpenses_RowDataBound" Width="100%" CssClass="table table-striped table-bordered table-hover">
@@ -122,6 +122,13 @@
                         <FooterTemplate>
                             <asp:Label ID="LblFooterExpenseTotal" runat="server" class="form-label alignFooterTextRight"></asp:Label>
                         </FooterTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField HeaderText="Comments" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
+                        <ItemTemplate>
+                            <asp:TextBox ID="GrdTxtExpenseComments" runat="server" TextMode="SingleLine" EnableViewState="true"
+                                class="form-control form-control-sm" TabIndex="6">
+                            </asp:TextBox>
+                        </ItemTemplate>
                     </asp:TemplateField>
                 </Columns>
             </asp:GridView>
