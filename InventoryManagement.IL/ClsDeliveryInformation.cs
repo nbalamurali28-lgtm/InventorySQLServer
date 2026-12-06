@@ -128,7 +128,7 @@ namespace InventoryManagement.IL
                 int Delivery_ID = 0;
 
                 sqlQueryBuilder = new StringBuilder();
-                sqlQueryBuilder.Append("SELECT (MAX(ISNULL(DELIVERY_ID,0)) + 1) AS DELIVERY_ID FROM DELIVERY_INF;");
+                sqlQueryBuilder.Append("SELECT IDENT_CURRENT('dbo.delivery_inf') + IDENT_INCR('dbo.delivery_inf') AS DELIVERY_ID;");
                 objMySqlCommand = new SqlCommand(sqlQueryBuilder.ToString());
 
                 DataTable dt = objUtilitiy.GetDataTable(objMySqlCommand);
@@ -207,8 +207,8 @@ namespace InventoryManagement.IL
                 // Expense Table Query
                 sqlQueryBuilder = new StringBuilder();
                 sqlQueryBuilder.Append("INSERT INTO expense_transaction (expense_master_id, expense_date, amount, ");
-                sqlQueryBuilder.Append("description, payment_method, created_by, created_dt, Delivery_ID) VALUES (@expense_master_id, ");
-                sqlQueryBuilder.Append("@expense_date, @amount, @description, @payment_method, @created_by, @created_dt, @Delivery_ID);");
+                sqlQueryBuilder.Append("description, payment_method, created_by, created_dt, Delivery_ID, Comments) VALUES (@expense_master_id, ");
+                sqlQueryBuilder.Append("@expense_date, @amount, @description, @payment_method, @created_by, @created_dt, @Delivery_ID, @Comments);");
 
                 for (int i = 0; i < arrListExpenseDetail.Count; i++)
                 {
@@ -223,6 +223,7 @@ namespace InventoryManagement.IL
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@created_by", objExpenseDetails.created_by);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@created_dt", objExpenseDetails.created_dt);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@Delivery_ID", Delivery_ID);
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@Comments", objExpenseDetails.Comments); 
                     rowsAffected += objUtilitiy.ExecuteNonQueryTransaction();
                 }
 
@@ -334,8 +335,8 @@ namespace InventoryManagement.IL
 
                 sqlQueryBuilder = new StringBuilder();
                 sqlQueryBuilder.Append("INSERT INTO expense_transaction (expense_master_id, expense_date, amount, ");
-                sqlQueryBuilder.Append("description, payment_method, created_by, created_dt, Delivery_ID) VALUES (@expense_master_id, ");
-                sqlQueryBuilder.Append("@expense_date, @amount, @description, @payment_method, @created_by, @created_dt, @Delivery_ID);");
+                sqlQueryBuilder.Append("description, payment_method, created_by, created_dt, Delivery_ID, Comments) VALUES (@expense_master_id, ");
+                sqlQueryBuilder.Append("@expense_date, @amount, @description, @payment_method, @created_by, @created_dt, @Delivery_ID, @Comments);");
 
                 for (int i = 0; i < arrListExpenseDetail.Count; i++)
                 {
@@ -350,6 +351,7 @@ namespace InventoryManagement.IL
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@created_by", objExpenseDetails.created_by);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@created_dt", objExpenseDetails.created_dt);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@Delivery_ID", objExpenseDetails.Delivery_ID);
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@Comments", objExpenseDetails.Comments);
                     rowsAffected += objUtilitiy.ExecuteNonQueryTransaction();
                 }
 
@@ -381,14 +383,6 @@ namespace InventoryManagement.IL
                 objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
                 objUtilitiy.sqlCommand.Parameters.AddWithValue("@Delivery_ID", Delivery_ID);
                 rowsAffected += objUtilitiy.ExecuteNonQueryTransaction();
-
-                /*
-                sqlQueryBuilder.Append("DELETE FROM delivery_item_details WHERE Delivery_ID = @Delivery_ID;\n");
-                sqlQueryBuilder.Replace("@Delivery_ID", Delivery_ID);
-
-                sqlQueryBuilder.Append("DELETE FROM delivery_item_payment WHERE Delivery_ID = @Delivery_ID;\n");
-                sqlQueryBuilder.Replace("@Delivery_ID", Delivery_ID);
-                */
 
                 objUtilitiy.CommitTransaction();
             }
@@ -462,6 +456,7 @@ namespace InventoryManagement.IL
         public string updated_by { get; set; }
         public string updated_dt { get; set; }
         public string Delivery_ID { get; set; }
+        public string Comments { get; set; }
         public string TransactionType { get; set; }
     }
 }

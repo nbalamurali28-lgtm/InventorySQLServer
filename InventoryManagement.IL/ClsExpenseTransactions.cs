@@ -40,7 +40,7 @@ namespace InventoryManagement.IL
             try
             {
                 sqlQueryBuilder = new StringBuilder();
-                sqlQueryBuilder.Append("SELECT expense_master_id, amount, description, payment_method, expense_id ");
+                sqlQueryBuilder.Append("SELECT expense_master_id, amount, description, payment_method, expense_id, Comments ");
                 sqlQueryBuilder.Append("FROM expense_transaction WHERE Delivery_ID is null and expense_date = @ExpenseDate ORDER BY expense_id;");
 
                 objSqlCommand = new SqlCommand(sqlQueryBuilder.ToString());
@@ -68,8 +68,8 @@ namespace InventoryManagement.IL
                 // Expense Table Query
                 sqlQueryBuilder = new StringBuilder();
                 sqlQueryBuilder.Append("INSERT INTO expense_transaction (expense_master_id, expense_date, amount, ");
-                sqlQueryBuilder.Append("description, payment_method, created_by, created_dt) VALUES (@expense_master_id, ");
-                sqlQueryBuilder.Append("@expense_date, @amount, @description, @payment_method, @created_by, @created_dt);");
+                sqlQueryBuilder.Append("description, payment_method, created_by, created_dt, Comments) VALUES (@expense_master_id, ");
+                sqlQueryBuilder.Append("@expense_date, @amount, @description, @payment_method, @created_by, @created_dt, @Comments);");
 
                 for (int i = 0; i < arrListExpenseDetail.Count; i++)
                 {
@@ -83,6 +83,7 @@ namespace InventoryManagement.IL
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@payment_method", objExpenseInfo.payment_method);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@created_by", objExpenseInfo.created_by);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@created_dt", objExpenseInfo.created_dt);
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@Comments", objExpenseInfo.Comments);
                     rowsAffected += objUtilitiy.ExecuteNonQueryTransaction();
                 }
 
@@ -121,8 +122,8 @@ namespace InventoryManagement.IL
 
                     sqlQueryBuilder = new StringBuilder();
                     sqlQueryBuilder.Append("INSERT INTO expense_transaction (expense_master_id, expense_date, amount, ");
-                    sqlQueryBuilder.Append("description, payment_method, created_by, created_dt) VALUES (@expense_master_id, ");
-                    sqlQueryBuilder.Append("@expense_date, @amount, @description, @payment_method, @created_by, @created_dt);");
+                    sqlQueryBuilder.Append("description, payment_method, created_by, created_dt, Comments) VALUES (@expense_master_id, ");
+                    sqlQueryBuilder.Append("@expense_date, @amount, @description, @payment_method, @created_by, @created_dt, @Comments);");
 
                     for (int i = 0; i < arrListExpenseDetail.Count; i++)
                     {
@@ -136,6 +137,7 @@ namespace InventoryManagement.IL
                         objUtilitiy.sqlCommand.Parameters.AddWithValue("@payment_method", objExpenseInfo.payment_method);
                         objUtilitiy.sqlCommand.Parameters.AddWithValue("@created_by", objExpenseInfo.created_by);
                         objUtilitiy.sqlCommand.Parameters.AddWithValue("@created_dt", objExpenseInfo.created_dt);
+                        objUtilitiy.sqlCommand.Parameters.AddWithValue("@Comments", objExpenseInfo.Comments);
                         rowsAffected += objUtilitiy.ExecuteNonQueryTransaction();
                     }
 
@@ -194,6 +196,7 @@ namespace InventoryManagement.IL
         public string updated_by { get; set; }
         public string updated_dt { get; set; }
         public string expense_id { get; set; }
+        public string Comments { get; set; }
         public string TransactionType { get; set; }
     }
 }
