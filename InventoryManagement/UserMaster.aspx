@@ -31,7 +31,7 @@
                 <div class="col-4">
                     <div class="form-group">
                         <label>Password *</label>
-                        <asp:TextBox ID="txtPassword" runat="server" CssClass="form-control" TextMode="Password"></asp:TextBox>
+                        <asp:TextBox ID="txtPassword" runat="server" CssClass="form-control" placeholder="Password"></asp:TextBox>
                     </div>
                 </div>
                 <div class="col-4">

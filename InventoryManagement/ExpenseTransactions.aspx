@@ -31,6 +31,53 @@
         calculateExpenseRunningTotal();
     </script>
 
+    <script type="text/javascript">
+        function checkDuplicateProduct(gridViewId, ddl) {
+            var selectedValue = ddl.value;
+
+            // Ignore empty/default placeholder selection
+            if (selectedValue === "" || selectedValue === "0") {
+                return true;
+            }
+
+            // Get the parent GridView table
+            var grid;
+            debugger;
+            if (gridViewId == "GrdExpenses") {
+                grid = document.getElementById('<%= GrdExpenses.ClientID %>');
+            }
+
+            if (!grid) return true;
+
+            // Find all product dropdowns inside the GridView
+            var dropdowns;
+            var duplicateCount = 0;
+
+            if (gridViewId == "GrdExpenses") {
+                dropdowns = grid.querySelectorAll("select[id*='GrdDdlExpenseName']");
+            }
+
+            for (var i = 0; i < dropdowns.length; i++) {
+                if (dropdowns[i].value === selectedValue) {
+                    duplicateCount++;
+                }
+            }
+
+            if (duplicateCount > 1) {
+                var productText = ddl.options[ddl.selectedIndex].text;
+                //alert("Duplicate entry: '" + productText + "' is already selected in another row.");
+                showErrorMessage("Duplicate Entry: '" + productText + "' is already selected in another row.");
+
+                // Reset the newly changed dropdown back to default
+                ddl.value = ""; // Change to "0" if your default item value is "0"
+                ddl.focus();
+                return false;
+            }
+
+            return true;
+        }
+    </script>
+
     <style type="text/css">
         .pageBody {
             width: 98%;
@@ -91,7 +138,8 @@
                     </asp:TemplateField>
                     <asp:TemplateField HeaderText="Expense Name" HeaderStyle-CssClass="bg-primary text-white">
                         <ItemTemplate>
-                            <asp:DropDownList ID="GrdDdlExpenseName" runat="server" AutoPostBack="false" EnableViewState="true" class="form-select form-select-sm" TabIndex="2">
+                            <asp:DropDownList ID="GrdDdlExpenseName" runat="server" AutoPostBack="false" EnableViewState="true"
+                                class="form-select form-select-sm" TabIndex="2" onchange="if (!checkDuplicateProduct('GrdExpenses',this)) return false;">
                             </asp:DropDownList>
                         </ItemTemplate>
                         <FooterTemplate>
@@ -163,6 +211,23 @@
             </div>
         </div>
 
+        <div class="modal fade" id="errorMessageModal" tabindex="-1" aria-labelledby="mandatoryMessageModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title text-danger" id="errorMessageModalLabel">Error!</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p id="errorMessageContent">This is a error message.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="modal fade" id="successMessageModal" tabindex="-1" aria-labelledby="successMessageModalLabel" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content">
@@ -207,6 +272,14 @@
                 document.getElementById('mandatoryMessageContent').innerText = message;
                 // Show the modal
                 var modal = new bootstrap.Modal(document.getElementById('mandatoryMessageModal'));
+                modal.show();
+            }
+
+            function showErrorMessage(message) {
+                // Set the message content dynamically
+                document.getElementById('errorMessageContent').innerText = message;
+                // Show the modal
+                var modal = new bootstrap.Modal(document.getElementById('errorMessageModal'));
                 modal.show();
             }
 

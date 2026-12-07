@@ -143,7 +143,7 @@ namespace InventoryManagement
                     DataRow row = rows[0];
                     hfUserId.Value = row["user_id"].ToString();
                     txtUsername.Text = row["username"].ToString();
-                    txtPassword.Text = ""; // Don't populate password for security
+                    txtPassword.Text = row["password"].ToString(); ; // Don't populate password for security
 
                     // Handle employee_id - set to first item (-- Select --) if blank
                     string employeeId = row["employee_id"].ToString();

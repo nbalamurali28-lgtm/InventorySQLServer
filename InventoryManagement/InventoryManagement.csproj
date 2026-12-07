@@ -118,6 +118,8 @@
     <Content Include="DeliveryInfoPaymentsReport.aspx" />
     <Content Include="DeliveryInformationAdmin.aspx" />
     <Content Include="DeliveryInformationUser.aspx" />
+    <Content Include="ExpensesMaster.aspx" />
+    <Content Include="ExpenseTransactions.aspx" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Content\bootstrap.rtl.min.css.map" />
@@ -136,6 +138,8 @@
     <Content Include="Content\bootstrap-grid.rtl.css.map" />
     <Content Include="Content\bootstrap-grid.min.css.map" />
     <Content Include="Content\bootstrap-grid.css.map" />
+    <Content Include="GridColumnFilter.ascx" />
+    <Content Include="Images\indane-gas-bg.jpg" />
     <Content Include="Login.aspx" />
     <Content Include="ProductMaster.aspx" />
     <Content Include="EmployeeMaster.aspx" />
@@ -245,8 +249,29 @@
     <Compile Include="DeliveryInformationUser.aspx.designer.cs">
       <DependentUpon>DeliveryInformationUser.aspx</DependentUpon>
     </Compile>
+    <Compile Include="ExpensesMaster.aspx.cs">
+      <DependentUpon>ExpensesMaster.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ExpensesMaster.aspx.designer.cs">
+      <DependentUpon>ExpensesMaster.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="ExpenseTransactions.aspx.cs">
+      <DependentUpon>ExpenseTransactions.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ExpenseTransactions.aspx.designer.cs">
+      <DependentUpon>ExpenseTransactions.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
+    </Compile>
+    <Compile Include="GridColumnFilter.ascx.cs">
+      <DependentUpon>GridColumnFilter.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="GridColumnFilter.ascx.designer.cs">
+      <DependentUpon>GridColumnFilter.ascx</DependentUpon>
     </Compile>
     <Compile Include="Login.aspx.cs">
       <DependentUpon>Login.aspx</DependentUpon>
