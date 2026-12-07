@@ -58,6 +58,8 @@
     <Compile Include="ClsCustomerMaster.cs" />
     <Compile Include="ClsDeliveryInformation.cs" />
     <Compile Include="ClsEmployeeMaster.cs" />
+    <Compile Include="ClsExpenseMaster.cs" />
+    <Compile Include="ClsExpenseTransactions.cs" />
     <Compile Include="ClsGSTMaster.cs" />
     <Compile Include="ClsLogin.cs" />
     <Compile Include="ClsPricingMaster.cs" />
@@ -71,7 +73,6 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="packages.config" />
     <Content Include="Web.config" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>

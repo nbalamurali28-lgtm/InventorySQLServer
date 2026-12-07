@@ -30,7 +30,7 @@ namespace InventoryManagement.IL
             try
             {
                 sqlQueryBuilder = new StringBuilder();
-                sqlQueryBuilder.Append("SELECT u.user_id, u.username, u.role_id, r.role_name, u.email, u.employee_id, u.is_active ");
+                sqlQueryBuilder.Append("SELECT u.user_id, u.username, u.password, u.role_id, r.role_name, u.email, u.employee_id, u.is_active ");
                 sqlQueryBuilder.Append("FROM user_master u ");
                 sqlQueryBuilder.Append("LEFT JOIN role_master r ON u.role_id = r.role_id ");
                 sqlQueryBuilder.Append("ORDER BY u.username");
@@ -123,13 +123,14 @@ namespace InventoryManagement.IL
                 objUtility.BeginTransaction();
 
                 sqlQueryBuilder = new StringBuilder();
-                sqlQueryBuilder.Append("UPDATE user_master SET username = @username, role_id = @role_id, email = @email, ");
+                sqlQueryBuilder.Append("UPDATE user_master SET username = @username, password = @password, role_id = @role_id, email = @email, ");
                 sqlQueryBuilder.Append("employee_id = @employee_id, is_active = @is_active /*, updated_by = @updated_by, updated_at = @updated_at*/ ");
                 sqlQueryBuilder.Append("WHERE user_id = @user_id");
 
                 objUtility.sqlCommand.CommandText = sqlQueryBuilder.ToString();
                 objUtility.sqlCommand.Parameters.AddWithValue("@user_id", objUserMaster.USER_ID);
                 objUtility.sqlCommand.Parameters.AddWithValue("@username", objUserMaster.USERNAME ?? string.Empty);
+                objUtility.sqlCommand.Parameters.AddWithValue("@password", objUserMaster.PASSWORD ?? string.Empty);
                 objUtility.sqlCommand.Parameters.AddWithValue("@role_id", objUserMaster.ROLE_ID ?? string.Empty);
                 objUtility.sqlCommand.Parameters.AddWithValue("@email", string.IsNullOrWhiteSpace(objUserMaster.EMAIL) ? DBNull.Value : (object)objUserMaster.EMAIL);
                 objUtility.sqlCommand.Parameters.AddWithValue("@employee_id", objUserMaster.EMPLOYEE_ID);
