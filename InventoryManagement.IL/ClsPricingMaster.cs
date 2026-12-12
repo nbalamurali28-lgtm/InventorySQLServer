@@ -36,7 +36,7 @@ namespace InventoryManagement.IL
                 sqlQueryBuilder.Append("FROM pricing_master pm ");
                 sqlQueryBuilder.Append("LEFT JOIN Product p ON pm.ProductID = p.ProductID ");
                 sqlQueryBuilder.Append("LEFT JOIN gst_master gm ON pm.gst_id = gm.gst_id ");
-                sqlQueryBuilder.Append("ORDER BY pm.effective_from DESC");
+                sqlQueryBuilder.Append("ORDER BY p.ProductName ASC");
 
                 objSqlCommand = new SqlCommand(sqlQueryBuilder.ToString());
                 dt = objUtility.GetDataTable(objSqlCommand);

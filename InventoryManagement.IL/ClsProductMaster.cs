@@ -41,7 +41,7 @@ namespace InventoryManagement.IL
                 sqlQueryBuilder.Append("p.GasType, p.IsActive, p.available_out_delivery, p.FlexiPrice ");
                 sqlQueryBuilder.Append("FROM Product p ");
                 sqlQueryBuilder.Append("LEFT JOIN product_category pc ON p.category_id = pc.category_id ");
-                sqlQueryBuilder.Append("ORDER BY p.ProductID ASC");
+                sqlQueryBuilder.Append("ORDER BY p.ProductName ASC");
 
                 objSqlCommand = new SqlCommand(sqlQueryBuilder.ToString());
                 dt = objUtility.GetDataTable(objSqlCommand);
