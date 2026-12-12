@@ -9,8 +9,6 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
-using WebGrease.Css.Ast.Selectors;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace InventoryManagement
 {
@@ -18,13 +16,7 @@ namespace InventoryManagement
     {
         public ClsDeliveryInformation objDeliveryInformation = new ClsDeliveryInformation();
         int footerTotalQuantity = 0;
-        int footerOnlineQuantity = 0;
         decimal footerTotalAmount = 0.00M;
-        decimal footerOnlineAmount = 0.00M;
-        decimal footerFinalAmount = 0.00M;
-        decimal footerShortageAmount = 0.00M;
-        decimal footerPayModeTotal = 0.00M;
-        decimal footerExpenseTotal = 0.00M;
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -47,6 +39,7 @@ namespace InventoryManagement
                         DdlEmployeeId.DataValueField = "emp_code";
                         DdlEmployeeId.DataBind();
                         DdlEmployeeId.Items.Insert(0, new ListItem("-- Select --", "0"));
+                        ViewState["dtEmployees"] = ds.Tables[2];
 
                         ViewState["dtPriceMaster"] = ds.Tables[3];
                         ViewState["dtExpenseMaster"] = ds.Tables[4];
@@ -99,7 +92,6 @@ namespace InventoryManagement
                 string CreatedOn = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
 
                 footerTotalQuantity = 0;
-                footerOnlineQuantity = 0;
                 footerTotalAmount = 0.00M;
 
                 // Delivery Details - Iterate through each row of the gridview and capture the values
@@ -125,22 +117,15 @@ namespace InventoryManagement
                             GrdTxtOnlineQty.Text = (GrdTxtOnlineQty.Text == "") ? "0" : GrdTxtOnlineQty.Text;
 
                             footerTotalQuantity += Convert.ToInt32(GrdTxtQuantity.Text);
-                            footerOnlineQuantity += Convert.ToInt32(GrdTxtOnlineQty.Text);
 
-                            int quantity, onlineQuantity = 0;
-                            decimal price, onlineAmount, totalAmount = 0.00M;
+                            int quantity = 0;
+                            decimal price, totalAmount = 0.00M;
 
                             quantity = Convert.ToInt32(GrdTxtQuantity.Text);
                             price = Convert.ToDecimal(GrdTxtPrice.Text);
                             totalAmount = Math.Round((quantity * price), 2);
                             GrdTxtTotalAmount.Text = Convert.ToString(totalAmount);
                             footerTotalAmount += totalAmount;
-
-                            onlineQuantity = Convert.ToInt32(GrdTxtOnlineQty.Text);
-                            onlineAmount = Math.Round((onlineQuantity * price), 2);
-                            footerOnlineAmount += onlineAmount;
-
-                            footerFinalAmount = footerTotalAmount - footerOnlineAmount;
 
                             objDeliveryDetails.DeliveryDate = TxtDeliveryDate.Text.Trim();
                             objDeliveryDetails.EmployeeID = DdlEmployeeId.SelectedValue.Trim();
@@ -223,8 +208,18 @@ namespace InventoryManagement
                     }
                 }
 
-                HFieldTransactionType.Value = "Save";
-                ShowResult(objDeliveryInformation.InsertTransaction(arrListDeliveryMaster, arrListDeliveryDetail, arrListPaymentDetail, arrListExpenseDetail));
+                if (arrListDeliveryDetail.Count > 0)
+                {
+                    HFieldTransactionType.Value = "Save";
+                    ShowResult(objDeliveryInformation.InsertTransaction(arrListDeliveryMaster, arrListDeliveryDetail, arrListPaymentDetail, arrListExpenseDetail));
+                }
+                else
+                {
+                    HFieldTransactionType.Value = "";
+                    string script = $"showErrorMessage('Please enter the delivery details.');";
+                    ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", script, true);
+                    return;
+                }
             }
             catch (Exception)
             {
@@ -260,7 +255,6 @@ namespace InventoryManagement
                 string CreatedOn = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
 
                 footerTotalQuantity = 0;
-                footerOnlineQuantity = 0;
                 footerTotalAmount = 0.00M;
 
                 // Delivery Details - Iterate through each row of the gridview and capture the values
@@ -286,22 +280,15 @@ namespace InventoryManagement
                             GrdTxtOnlineQty.Text = (GrdTxtOnlineQty.Text == "") ? "0" : GrdTxtOnlineQty.Text;
 
                             footerTotalQuantity += Convert.ToInt32(GrdTxtQuantity.Text);
-                            footerOnlineQuantity += Convert.ToInt32(GrdTxtOnlineQty.Text);
 
-                            int quantity, onlineQuantity = 0;
-                            decimal price, onlineAmount, totalAmount = 0.00M;
+                            int quantity = 0;
+                            decimal price, totalAmount = 0.00M;
 
                             quantity = Convert.ToInt32(GrdTxtQuantity.Text);
                             price = Convert.ToDecimal(GrdTxtPrice.Text);
                             totalAmount = Math.Round((quantity * price), 2);
                             GrdTxtTotalAmount.Text = Convert.ToString(totalAmount);
                             footerTotalAmount += totalAmount;
-
-                            onlineQuantity = Convert.ToInt32(GrdTxtOnlineQty.Text);
-                            onlineAmount = Math.Round((onlineQuantity * price), 2);
-                            footerOnlineAmount += onlineAmount;
-
-                            footerFinalAmount = footerTotalAmount - footerOnlineAmount;
 
                             objDeliveryDetails.DeliveryId = LblDeliveryId.Text.Trim();
                             objDeliveryDetails.DeliveryDate = TxtDeliveryDate.Text.Trim();
@@ -388,9 +375,18 @@ namespace InventoryManagement
                     }
                 }
 
-                HFieldTransactionType.Value = "Update";
-                ShowResult(objDeliveryInformation.UpdateTransaction(arrListDeliveryMaster, arrListDeliveryDetail, arrListPaymentDetail, arrListExpenseDetail));
-                //BtnReset_Click(BtnReset, EventArgs.Empty);
+                if (arrListDeliveryDetail.Count > 0)
+                {
+                    HFieldTransactionType.Value = "Update";
+                    ShowResult(objDeliveryInformation.UpdateTransaction(arrListDeliveryMaster, arrListDeliveryDetail, arrListPaymentDetail, arrListExpenseDetail));
+                }
+                else
+                {
+                    HFieldTransactionType.Value = "";
+                    string script = $"showErrorMessage('Please enter the delivery details.');";
+                    ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", script, true);
+                    return;
+                }
             }
             catch (Exception)
             {
@@ -475,8 +471,6 @@ namespace InventoryManagement
         {
             try
             {
-                //footerPayModeTotal = 0.00M;
-
                 // Capturing values before deleting an existing row
                 DataTable dt = Rebind_GridDeliveryInformation((DataTable)ViewState["dtDeliveryInfo"]);
                 bool isRowSelected = false;
@@ -504,26 +498,6 @@ namespace InventoryManagement
                     ViewState["dtDeliveryInfo"] = dt;
                     GrdDeliveryInfo.DataSource = dt;
                     GrdDeliveryInfo.DataBind();
-
-                    TextBox GrdTxtAmount = (TextBox)GrdPaymentMode.Rows[0].Cells[2].FindControl("GrdTxtAmount");
-                    GrdTxtAmount.Text = Convert.ToString(footerOnlineAmount);
-                    footerPayModeTotal = 0.00M;
-                    //for (int i = 0; i < GrdPaymentMode.Rows.Count; i++)
-                    foreach (GridViewRow row in GrdPaymentMode.Rows)
-                    {
-                        if (row.RowType == DataControlRowType.DataRow)
-                        {
-                            TextBox GrdTxt_Amount = (TextBox)row.FindControl("GrdTxtAmount");
-                            footerPayModeTotal += Convert.ToDecimal(GrdTxt_Amount.Text);
-                        }
-                    }
-
-                    if (GrdPaymentMode.FooterRow != null)
-                    {
-                        Label LblFooterPaymentTotal = (Label)GrdPaymentMode.FooterRow.FindControl("LblFooterPaymentTotal");
-                        LblFooterPaymentTotal.Text = "Total Amount: " + Convert.ToString(footerPayModeTotal);
-                        LblFooterShortageAmount.Text = (Convert.ToDecimal(LblFooterTotalAmount.Text) - footerPayModeTotal).ToString();
-                    }
                 }
             }
             catch (Exception)
@@ -541,7 +515,28 @@ namespace InventoryManagement
                 {
                     // Find the DropDownList using its ID
                     DropDownList GrdDdlProduct = (DropDownList)e.Row.FindControl("GrdDdlProduct");
-                    GrdDdlProduct.DataSource = (DataTable)ViewState["dtProducts"]; // Method to fetch your data
+
+                    if (HdnFieldRoleId.Value == "")
+                    {
+                        GrdDdlProduct.DataSource = null;
+                    }
+                    else if (HdnFieldRoleId.Value != "ROLE_DELIVER")
+                    {
+                        GrdDdlProduct.DataSource = (DataTable)ViewState["dtProducts"];
+                    }
+                    else if (HdnFieldRoleId.Value == "ROLE_DELIVER")
+                    {
+                        DataView dvProducts = new DataView((DataTable)ViewState["dtProducts"]);
+                        dvProducts.RowFilter = "available_out_delivery = 'YES'";
+                        dvProducts.Sort = "ProductName ASC";
+
+                        if (dvProducts.Count > 0)
+                        {
+                            DataTable dtProd = dvProducts.ToTable();
+                            GrdDdlProduct.DataSource = dtProd;
+                        }
+                    }
+
                     GrdDdlProduct.DataTextField = "ProductName";
                     GrdDdlProduct.DataValueField = "ProductID";
                     GrdDdlProduct.DataBind();
@@ -565,14 +560,12 @@ namespace InventoryManagement
                     if (!Convert.IsDBNull(DataBinder.Eval(e.Row.DataItem, "Quantity")))
                     {
                         GrdTxtQuantity.Text = Convert.ToInt32(DataBinder.Eval(e.Row.DataItem, "Quantity")).ToString();
-                        footerTotalQuantity += Convert.ToInt32(DataBinder.Eval(e.Row.DataItem, "Quantity"));
                     }
 
                     TextBox GrdTxtOnlineQty = (TextBox)e.Row.FindControl("GrdTxtOnlineQty");
                     if (!Convert.IsDBNull(DataBinder.Eval(e.Row.DataItem, "OnlineQuantity")))
                     {
                         GrdTxtOnlineQty.Text = Convert.ToInt32(DataBinder.Eval(e.Row.DataItem, "OnlineQuantity")).ToString();
-                        footerOnlineQuantity += Convert.ToInt32(DataBinder.Eval(e.Row.DataItem, "OnlineQuantity"));
                     }
 
                     TextBox GrdTxtPrice = (TextBox)e.Row.FindControl("GrdTxtPrice");
@@ -594,99 +587,11 @@ namespace InventoryManagement
                     if (!Convert.IsDBNull(DataBinder.Eval(e.Row.DataItem, "TotalAmount")))
                     {
                         GrdTxtTotalAmount.Text = DataBinder.Eval(e.Row.DataItem, "TotalAmount").ToString();
-                        int quantity, onlineQuantity = 0;
-                        decimal price, onlineAmount, totalAmount = 0.00M;
-
-                        if (GrdTxtQuantity.Text != "" && GrdTxtPrice.Text != "")
-                        {
-                            quantity = Convert.ToInt32(GrdTxtQuantity.Text);
-                            price = Convert.ToDecimal(GrdTxtPrice.Text);
-                            totalAmount = Math.Round((quantity * price), 2);
-                            footerTotalAmount += totalAmount;
-                        }
-
-                        if (GrdTxtOnlineQty.Text != "" && GrdTxtPrice.Text != "")
-                        {
-                            onlineQuantity = Convert.ToInt32(GrdTxtOnlineQty.Text);
-                            price = Convert.ToDecimal(GrdTxtPrice.Text);
-                            onlineAmount = Math.Round((onlineQuantity * price), 2);
-                            footerOnlineAmount += onlineAmount;
-                        }
                     }
 
                     TextBox GrdTxtRemarks = (TextBox)e.Row.FindControl("GrdTxtRemarks");
                     if (!Convert.IsDBNull(DataBinder.Eval(e.Row.DataItem, "Remarks")))
                         GrdTxtRemarks.Text = DataBinder.Eval(e.Row.DataItem, "Remarks").ToString();
-
-                    if (footerTotalAmount > 0)
-                    {
-                        LblFooterTotalAmount.Text = Convert.ToString(footerTotalAmount);
-                    }
-                    else
-                    {
-                        LblFooterTotalAmount.Text = "0.00";
-                    }
-
-                    if (footerOnlineAmount > 0)
-                    {
-                        LblFooterOnlineAmount.Text = Convert.ToString(footerOnlineAmount);
-
-                        foreach (GridViewRow row in GrdPaymentMode.Rows)
-                        {
-                            if (row.RowType == DataControlRowType.DataRow)
-                            {
-                                DropDownList GrdDdlPaymentMode = (DropDownList)row.FindControl("GrdDdlPaymentMode"); // For TemplateFields
-                                TextBox GrdTxtAmount = (TextBox)row.FindControl("GrdTxtAmount");
-                                GrdTxtAmount.Text = (GrdTxtAmount.Text == "") ? "0" : GrdTxtAmount.Text;
-
-                                if (GrdDdlPaymentMode.SelectedValue != "")
-                                {
-                                    if (GrdDdlPaymentMode.SelectedValue == "BANK_TRANSFER")
-                                    {
-                                        footerPayModeTotal = 0.00M;
-                                        GrdTxtAmount.Text = Convert.ToDecimal(footerOnlineAmount).ToString();
-                                        footerPayModeTotal = footerOnlineAmount;
-                                    }
-                                    else
-                                    {
-                                        footerPayModeTotal += Convert.ToDecimal(GrdTxtAmount.Text);
-                                    }
-                                }
-                            }
-
-                            Label LblFooterPaymentTotal = (Label)GrdPaymentMode.FooterRow.FindControl("LblFooterPaymentTotal");
-                            LblFooterPaymentTotal.Text = "Total Amount: " + Convert.ToString(footerPayModeTotal);
-                            LblFooterShortageAmount.Text = (Convert.ToDecimal(LblFooterTotalAmount.Text) - footerPayModeTotal).ToString();
-                        }
-                    }
-                    else
-                    {
-                        LblFooterOnlineAmount.Text = "0.00";
-                    }
-
-                    LblFooterFinalAmount.Text = Convert.ToString(footerTotalAmount - footerOnlineAmount);
-                }
-
-                // Check if the current row being bound is the footer
-                if (e.Row.RowType == DataControlRowType.Footer)
-                {
-                    // Access cells by index and set text
-                    // You can use a calculated variable here
-                    if (footerTotalQuantity > 0)
-                    {
-                        Label LblFooterTotalQuantity = (Label)e.Row.Cells[2].FindControl("LblFooterTotalQuantity");
-                        LblFooterTotalQuantity.Text = "Total Quantity: " + Convert.ToString(footerTotalQuantity);
-                        //e.Row.Cells[2].Text = Convert.ToString(footerTotalQuantity);
-                        e.Row.Cells[2].CssClass = "alignFooterTextRight";
-                    }
-
-                    if (footerOnlineQuantity > 0)
-                    {
-                        Label LblFooterTotalOnlineQty = (Label)e.Row.Cells[3].FindControl("LblFooterTotalOnlineQty");
-                        LblFooterTotalOnlineQty.Text = "Online Quantity: " + Convert.ToString(footerOnlineQuantity);
-                        //e.Row.Cells[3].Text = Convert.ToString(footerOnlineQuantity);
-                        e.Row.Cells[3].CssClass = "alignFooterTextRight";
-                    }
                 }
             }
             catch (Exception)
@@ -703,23 +608,8 @@ namespace InventoryManagement
 
             try
             {
-                /*if (dt == null)
-                {
-                    dt = new DataTable();
-                    dt.Columns.Add("ProductID");
-                    dt.Columns.Add("Quantity");
-                    dt.Columns.Add("Price");
-                    dt.Columns.Add("TotalAmount");
-                    dt.Columns.Add("Remarks");
-                }*/
-
                 // 2. Add a new row
                 dr = dt.NewRow();
-                /*dr["ProductID"] = "";
-                dr["Quantity"] = "";
-                dr["Price"] = "";
-                dr["TotalAmount"] = "";
-                dr["Remarks"] = "";*/
                 dt.Rows.Add(dr);
 
                 // 3. Save back to ViewState and rebind
@@ -827,36 +717,6 @@ namespace InventoryManagement
             }
         }
 
-        protected void BtnView_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                // Check if Delivery Date and Employee ID have values
-                if (string.IsNullOrWhiteSpace(TxtDeliveryDate.Text))
-                {
-                    // Show error message for Delivery Date
-                    ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", "showMandatoryMessage('Please select a Delivery Date.');", true);
-                    return;
-                }
-
-                if (DdlEmployeeId.SelectedValue == "0" || string.IsNullOrWhiteSpace(DdlEmployeeId.SelectedValue))
-                {
-                    // Show error message for Employee ID
-                    ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", "showMandatoryMessage('Please select an Employee ID.');", true);
-                    return;
-                }
-
-                ViewState["dtDeliveryInfo"] = null;
-                ViewState["dtPaymentInfo"] = null;
-                BindDeliveryGridView();
-                ShowOrHideButtons();
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
-
         protected void GrdPaymentMode_RowDataBound(object sender, GridViewRowEventArgs e)
         {
             try
@@ -874,14 +734,21 @@ namespace InventoryManagement
 
                     if (e.Row.RowIndex == 0)
                     {
-                        GrdDdlPaymentMode.SelectedValue = "BANK_TRANSFER";
-                        e.Row.Enabled = false;
+                        e.Row.CssClass = "disabled-look";
 
                         HtmlInputCheckBox GrdCheckBoxSelect = (HtmlInputCheckBox)e.Row.FindControl("GrdCheckBoxSelect");
                         GrdCheckBoxSelect.Disabled = true;
 
+                        GrdDdlPaymentMode.SelectedValue = "BANK_TRANSFER";
+                        GrdDdlPaymentMode.CssClass = "form-select form-select-sm disabled-look pay-mode";
+                        //GrdDdlPaymentMode.Enabled = false;
+                        //e.Row.Enabled = false;
+
                         TextBox GrdTxtAmount_ = (TextBox)e.Row.FindControl("GrdTxtAmount");
-                        GrdTxtAmount_.Text = "0.00";
+                        GrdTxtAmount_.Text = (GrdTxtAmount_.Text == "") ? "0.00" : GrdTxtAmount_.Text;
+                        //GrdTxtAmount_.Enabled = true;
+                        //GrdTxtAmount_.ReadOnly = true;
+                        GrdTxtAmount_.CssClass = "form-control form-control-sm alignRight disabled-look pay-amt";
                     }
                     else
                     {
@@ -897,42 +764,27 @@ namespace InventoryManagement
 
                     TextBox GrdTxtAmount = (TextBox)e.Row.FindControl("GrdTxtAmount");
 
-                    if (e.Row.RowIndex == 0 && !Convert.IsDBNull(DataBinder.Eval(e.Row.DataItem, "Amount")))
+                    if (e.Row.RowIndex == 0 && GrdDdlPaymentMode.SelectedValue == "BANK_TRANSFER")
                     {
-                        GrdTxtAmount.Text = LblFooterOnlineAmount.Text; // Convert.ToString(footerOnlineAmount);
-                        if (GrdDdlPaymentMode.SelectedValue == "BANK_TRANSFER")
-                            footerPayModeTotal = Convert.ToDecimal(LblFooterOnlineAmount.Text); // footerOnlineAmount;
+                        if (!Convert.IsDBNull(DataBinder.Eval(e.Row.DataItem, "Amount")))
+                        {
+                            GrdTxtAmount.Text = DataBinder.Eval(e.Row.DataItem, "Amount").ToString();
+                        }
+                        else
+                        {
+                            GrdTxtAmount.Text = "0.00";
+                        }
                     }
                     else
                     {
                         if (!Convert.IsDBNull(DataBinder.Eval(e.Row.DataItem, "Amount")))
                         {
                             GrdTxtAmount.Text = DataBinder.Eval(e.Row.DataItem, "Amount").ToString();
-                            decimal Amount = 0.00M;
-                            Amount = Math.Round(Convert.ToDecimal(GrdTxtAmount.Text), 2);
-                            footerPayModeTotal += Amount;
                         }
-                    }
-                }
-
-                // Check if the current row being bound is the footer
-                if (e.Row.RowType == DataControlRowType.Footer)
-                {
-                    // Access cells by index and set text
-                    // You can use a calculated variable here
-                    if (footerPayModeTotal > 0)
-                    {
-                        Label LblFooterPaymentTotal = (Label)e.Row.Cells[2].FindControl("LblFooterPaymentTotal");
-                        LblFooterPaymentTotal.Text = "Total Amount: " + Convert.ToString(footerPayModeTotal);
-                        //e.Row.Cells[2].Text = Convert.ToString(footerTotalQuantity);
-                        e.Row.Cells[2].CssClass = "alignFooterTextRight";
-
-                        LblFooterExpenseAmount.Text = footerExpenseTotal.ToString();
-                        LblFooterShortageAmount.Text = (Convert.ToDecimal(LblFooterTotalAmount.Text) - footerPayModeTotal - footerExpenseTotal).ToString();
-                    }
-                    else
-                    {
-                        LblFooterShortageAmount.Text = "0.00";
+                        else
+                        {
+                            GrdTxtAmount.Text = "0.00";
+                        }
                     }
                 }
             }
@@ -946,10 +798,6 @@ namespace InventoryManagement
         {
             try
             {
-                Rebind_GridDeliveryInformation((DataTable)ViewState["dtDeliveryInfo"]);
-                GrdDeliveryInfo.DataSource = (DataTable)ViewState["dtDeliveryInfo"];
-                GrdDeliveryInfo.DataBind();
-
                 DataTable dt = new DataTable();
 
                 if (ViewState["dtPaymentInfo"] != null) // Retrieve the existing DataTable from ViewState
@@ -963,7 +811,6 @@ namespace InventoryManagement
                     ViewState["dtPaymentInfo"] = dt;
                 }
 
-                ReCalculateExpenseTotal();
                 GrdPaymentMode.DataSource = (DataTable)ViewState["dtPaymentInfo"];
                 GrdPaymentMode.DataBind();
             }
@@ -1001,7 +848,6 @@ namespace InventoryManagement
                     if (dt != null && dt.Rows.Count == 0)
                         dt = AddNewRow(dt);
 
-                    ReCalculateExpenseTotal();
                     ViewState["dtPaymentInfo"] = dt;
                     GrdPaymentMode.DataSource = dt;
                     GrdPaymentMode.DataBind();
@@ -1089,13 +935,6 @@ namespace InventoryManagement
             }
         }
 
-        private void ClearFooterTotals()
-        {
-            footerTotalQuantity = 0;
-            footerTotalAmount = 0.00M;
-            footerPayModeTotal = 0.00M;
-        }
-
         private DataTable Rebind_GridPaymentMode(DataTable currentDt)
         {
             DataTable dt = currentDt; // (DataTable)ViewState["dtPaymentInfo"];
@@ -1118,12 +957,10 @@ namespace InventoryManagement
                     if (GrdDdlPaymentMode.SelectedValue != "")
                         dt.Rows[i]["PaymentMode"] = GrdDdlPaymentMode.SelectedValue;
 
-                    decimal Amount = 0.00M;
                     TextBox GrdTxtAmount = (TextBox)GrdPaymentMode.Rows[i].FindControl("GrdTxtAmount");
                     if (GrdTxtAmount.Text != "")
                     {
                         dt.Rows[i]["Amount"] = GrdTxtAmount.Text;
-                        Amount = Math.Round(Convert.ToDecimal(GrdTxtAmount.Text), 2);
                     }
                     else
                     {
@@ -1150,50 +987,60 @@ namespace InventoryManagement
 
                 // 2. Reference the GridViewRow containing this DropDownList
                 GridViewRow row = (GridViewRow)ddl.NamingContainer;
+                TextBox GrdTxtPrice = (TextBox)row.FindControl("GrdTxtPrice");
+                TextBox GrdTxtQuantity = (TextBox)row.FindControl("GrdTxtQuantity");
+                TextBox GrdTxtOnlineQty = (TextBox)row.FindControl("GrdTxtOnlineQty");
+                TextBox GrdTxtTotalAmount = (TextBox)row.FindControl("GrdTxtTotalAmount");
 
                 // 3. Extract the new selected value
-                int selectedProductId = Convert.ToInt32(ddl.SelectedValue);
-
-                // Find a single row matching a specific ID condition
-                DataTable dtPriceMaster = (DataTable)ViewState["dtPriceMaster"];
-                DataRow specificRow = null;
-                if (dtPriceMaster != null)
+                if (!String.IsNullOrEmpty(ddl.SelectedValue.Trim()))
                 {
-                    specificRow = dtPriceMaster.AsEnumerable().FirstOrDefault(dtRow => dtRow.Field<int>("productid") == selectedProductId);
-                }
+                    int selectedProductId = Convert.ToInt32(ddl.SelectedValue);
 
-                // 4. Access other data from the same row (e.g., cell text or other controls)
-                if (specificRow != null)
+                    // Find a single row matching a specific ID condition
+                    DataTable dtPriceMaster = (DataTable)ViewState["dtPriceMaster"];
+                    DataRow specificRow = null;
+                    if (dtPriceMaster != null)
+                    {
+                        specificRow = dtPriceMaster.AsEnumerable().FirstOrDefault(dtRow => dtRow.Field<int>("productid") == selectedProductId);
+                    }
+
+                    // 4. Access other data from the same row (e.g., cell text or other controls)
+                    if (specificRow != null)
+                    {
+                        GrdTxtPrice.Text = specificRow[1].ToString();
+
+                        if (Convert.ToString(specificRow[2]).ToLower() == "yes")
+                        {
+                            GrdTxtPrice.ReadOnly = false;
+                            GrdTxtPrice.BackColor = Color.MistyRose;
+                        }
+                        else if (Convert.ToString(specificRow[2]).ToLower() == "no")
+                        {
+                            GrdTxtPrice.ReadOnly = true;
+                            GrdTxtPrice.BackColor = Color.White;
+                        }
+
+                        if (String.IsNullOrEmpty(GrdTxtQuantity.Text))
+                        {
+                            GrdTxtQuantity.Text = "1";
+                        }
+
+                        if (String.IsNullOrEmpty(GrdTxtOnlineQty.Text))
+                        {
+                            GrdTxtOnlineQty.Text = "0";
+                        }
+                    }
+                }
+                else
                 {
-                    TextBox GrdTxtPrice = (TextBox)row.FindControl("GrdTxtPrice");
-                    GrdTxtPrice.Text = specificRow[1].ToString();
-
-                    if (Convert.ToString(specificRow[2]).ToLower() == "yes")
-                    {
-                        GrdTxtPrice.ReadOnly = false;
-                        GrdTxtPrice.BackColor = Color.MistyRose;
-                    }
-                    else if (Convert.ToString(specificRow[2]).ToLower() == "no")
-                    {
-                        GrdTxtPrice.ReadOnly = true;
-                        GrdTxtPrice.BackColor = Color.White;
-                    }
-
-                    TextBox GrdTxtQuantity = (TextBox)row.FindControl("GrdTxtQuantity");
-                    if (String.IsNullOrEmpty(GrdTxtQuantity.Text))
-                    {
-                        GrdTxtQuantity.Text = "1";
-                    }
-
-                    TextBox GrdTxtOnlineQty = (TextBox)row.FindControl("GrdTxtOnlineQty");
-                    if (String.IsNullOrEmpty(GrdTxtOnlineQty.Text))
-                    {
-                        GrdTxtOnlineQty.Text = "0";
-                    }
+                    GrdTxtQuantity.Text = "";
+                    GrdTxtOnlineQty.Text = "";
+                    GrdTxtPrice.Text = "";
+                    GrdTxtPrice.ReadOnly = true;
+                    GrdTxtPrice.BackColor = Color.White;
+                    GrdTxtTotalAmount.Text = "";
                 }
-                ReCalculateDeliveryTotal();
-                //ReCalculatePaymentTotal();
-                ReCalculateExpenseTotal();
             }
             catch (Exception)
             {
@@ -1247,36 +1094,12 @@ namespace InventoryManagement
                     if (!Convert.IsDBNull(DataBinder.Eval(e.Row.DataItem, "amount")))
                     {
                         GrdTxtExpenseAmount.Text = DataBinder.Eval(e.Row.DataItem, "amount").ToString();
-                        decimal Amount = 0.00M;
-                        Amount = Math.Round(Convert.ToDecimal(GrdTxtExpenseAmount.Text), 2);
-                        footerExpenseTotal += Amount;
                     }
 
                     TextBox GrdTxtExpenseComments = (TextBox)e.Row.FindControl("GrdTxtExpenseComments");
                     if (!Convert.IsDBNull(DataBinder.Eval(e.Row.DataItem, "Comments")))
                     {
                         GrdTxtExpenseComments.Text = DataBinder.Eval(e.Row.DataItem, "Comments").ToString();
-                    }
-                }
-
-                // Check if the current row being bound is the footer
-                if (e.Row.RowType == DataControlRowType.Footer)
-                {
-                    // Access cells by index and set text
-                    // You can use a calculated variable here
-                    if (footerExpenseTotal >= 0)
-                    {
-                        Label LblFooterExpenseTotal = (Label)e.Row.Cells[2].FindControl("LblFooterExpenseTotal");
-                        LblFooterExpenseTotal.Text = "Total Amount: " + Convert.ToString(footerExpenseTotal);
-                        //e.Row.Cells[2].Text = Convert.ToString(footerTotalQuantity);
-                        e.Row.Cells[2].CssClass = "alignFooterTextRight";
-
-                        LblFooterExpenseAmount.Text = footerExpenseTotal.ToString();
-                        LblFooterShortageAmount.Text = (Convert.ToDecimal(LblFooterTotalAmount.Text) - footerPayModeTotal - footerExpenseTotal).ToString();
-                    }
-                    else
-                    {
-                        //LblFooterShortageAmount.Text = "0.00";
                     }
                 }
             }
@@ -1290,10 +1113,6 @@ namespace InventoryManagement
         {
             try
             {
-                Rebind_GridDeliveryInformation((DataTable)ViewState["dtDeliveryInfo"]);
-                GrdDeliveryInfo.DataSource = (DataTable)ViewState["dtDeliveryInfo"];
-                GrdDeliveryInfo.DataBind();
-
                 DataTable dt = new DataTable();
 
                 if (ViewState["dtExpenseInfo"] != null) // Retrieve the existing DataTable from ViewState
@@ -1344,7 +1163,6 @@ namespace InventoryManagement
                     if (dt != null && dt.Rows.Count == 0)
                         dt = AddNewRow(dt);
 
-                    ReCalculatePaymentTotal();
                     ViewState["dtExpenseInfo"] = dt;
                     GrdExpenses.DataSource = dt;
                     GrdExpenses.DataBind();
@@ -1388,12 +1206,10 @@ namespace InventoryManagement
                         dt.Rows[i]["description"] = GrdTxtExpenseDescription.Text;
                     }
 
-                    decimal Amount = 0.00M;
                     TextBox GrdTxtExpenseAmount = (TextBox)GrdExpenses.Rows[i].FindControl("GrdTxtExpenseAmount");
                     if (GrdTxtExpenseAmount.Text != "")
                     {
                         dt.Rows[i]["amount"] = GrdTxtExpenseAmount.Text;
-                        Amount = Math.Round(Convert.ToDecimal(GrdTxtExpenseAmount.Text), 2);
                     }
                     else
                     {
@@ -1417,199 +1233,6 @@ namespace InventoryManagement
             return dt;
         }
 
-        private void ReCalculatePaymentTotal()
-        {
-            // Re-calculate payment total to update shortage amount
-            foreach (GridViewRow row in GrdPaymentMode.Rows)
-            {
-                if (row.RowType == DataControlRowType.DataRow)
-                {
-                    DropDownList GrdDdlPaymentMode = (DropDownList)row.FindControl("GrdDdlPaymentMode"); // For TemplateFields
-                    TextBox GrdTxtAmount = (TextBox)row.FindControl("GrdTxtAmount");
-                    GrdTxtAmount.Text = (GrdTxtAmount.Text == "") ? "0" : GrdTxtAmount.Text;
-
-                    if (GrdDdlPaymentMode.SelectedValue != "")
-                    {
-                        footerPayModeTotal += Convert.ToDecimal(GrdTxtAmount.Text);
-                    }
-                }
-            }
-
-            if (GrdPaymentMode.FooterRow != null)
-            {
-                // Access cells by index and set text
-                // You can use a calculated variable here
-                if (footerPayModeTotal > 0)
-                {
-                    Label LblFooterPaymentTotal = (Label)GrdPaymentMode.FooterRow.Cells[2].FindControl("LblFooterPaymentTotal");
-                    LblFooterPaymentTotal.Text = "Total Amount: " + Convert.ToString(footerPayModeTotal);
-                    //e.Row.Cells[2].Text = Convert.ToString(footerTotalQuantity);
-                    GrdPaymentMode.FooterRow.Cells[2].CssClass = "alignFooterTextRight";
-
-                    LblFooterExpenseAmount.Text = footerExpenseTotal.ToString();
-                    LblFooterShortageAmount.Text = (Convert.ToDecimal(LblFooterTotalAmount.Text) - footerPayModeTotal - footerExpenseTotal).ToString();
-                }
-                else
-                {
-                    LblFooterShortageAmount.Text = "0.00";
-                }
-            }
-        }
-
-        private void ReCalculateExpenseTotal()
-        {
-            // Re-calculate payment total to update shortage amount
-            foreach (GridViewRow row in GrdExpenses.Rows)
-            {
-                if (row.RowType == DataControlRowType.DataRow)
-                {
-                    DropDownList GrdDdlExpensePaymentMode = (DropDownList)row.FindControl("GrdDdlExpensePaymentMode"); // For TemplateFields
-                    TextBox GrdTxtExpenseAmount = (TextBox)row.FindControl("GrdTxtExpenseAmount");
-
-                    if (GrdDdlExpensePaymentMode.SelectedValue != "")
-                    {
-                        footerExpenseTotal += Convert.ToDecimal(GrdTxtExpenseAmount.Text);
-                    }
-                }
-            }
-
-            if (GrdExpenses.FooterRow != null)
-            {
-                // Access cells by index and set text
-                // You can use a calculated variable here
-                if (footerExpenseTotal >= 0)
-                {
-                    Label LblFooterExpenseTotal = (Label)GrdExpenses.FooterRow.Cells[2].FindControl("LblFooterExpenseTotal");
-                    LblFooterExpenseTotal.Text = "Total Amount: " + Convert.ToString(footerExpenseTotal);
-                    //e.Row.Cells[2].Text = Convert.ToString(footerTotalQuantity);
-                    GrdExpenses.FooterRow.Cells[2].CssClass = "alignFooterTextRight";
-
-                    LblFooterExpenseAmount.Text = footerExpenseTotal.ToString();
-                    LblFooterShortageAmount.Text = (Convert.ToDecimal(LblFooterTotalAmount.Text) - footerPayModeTotal - footerExpenseTotal).ToString();
-                }
-                else
-                {
-                    //LblFooterShortageAmount.Text = "0.00";
-                }
-            }
-        }
-
-        private void ReCalculateDeliveryTotal()
-        {
-            foreach (GridViewRow row in GrdDeliveryInfo.Rows)
-            {
-                if (row.RowType == DataControlRowType.DataRow)
-                {
-                    DeliveryDetails objDeliveryDetails = new DeliveryDetails();
-
-                    // Access data from each row
-                    //string customerId = row.Cells[0].Text; // For BoundFields
-                    DropDownList GrdDdlProduct = (DropDownList)row.FindControl("GrdDdlProduct"); // For TemplateFields
-                    TextBox GrdTxtQuantity = (TextBox)row.FindControl("GrdTxtQuantity");
-                    TextBox GrdTxtOnlineQty = (TextBox)row.FindControl("GrdTxtOnlineQty");
-                    TextBox GrdTxtPrice = (TextBox)row.FindControl("GrdTxtPrice");
-                    TextBox GrdTxtTotalAmount = (TextBox)row.FindControl("GrdTxtTotalAmount");
-                    TextBox GrdTxtRemarks = (TextBox)row.FindControl("GrdTxtRemarks");
-
-                    // Process each row (e.g., add to a list or update database)
-
-                    if (GrdDdlProduct.SelectedValue != "" && GrdTxtQuantity.Text != "" && GrdTxtPrice.Text != "")
-                    {
-                        GrdTxtOnlineQty.Text = (GrdTxtOnlineQty.Text == "") ? "0" : GrdTxtOnlineQty.Text;
-
-                        footerTotalQuantity += Convert.ToInt32(GrdTxtQuantity.Text);
-                        footerOnlineQuantity += Convert.ToInt32(GrdTxtOnlineQty.Text);
-
-                        int quantity, onlineQuantity = 0;
-                        decimal price, onlineAmount, totalAmount = 0.00M;
-
-                        quantity = Convert.ToInt32(GrdTxtQuantity.Text);
-                        price = Convert.ToDecimal(GrdTxtPrice.Text);
-                        totalAmount = Math.Round((quantity * price), 2);
-                        GrdTxtTotalAmount.Text = Convert.ToString(totalAmount);
-                        footerTotalAmount += totalAmount;
-
-                        onlineQuantity = Convert.ToInt32(GrdTxtOnlineQty.Text);
-                        onlineAmount = Math.Round((onlineQuantity * price), 2);
-                        footerOnlineAmount += onlineAmount;
-
-                        footerFinalAmount = footerTotalAmount - footerOnlineAmount;
-                    }
-                }
-            }
-
-            if (footerTotalAmount > 0)
-            {
-                LblFooterTotalAmount.Text = Convert.ToString(footerTotalAmount);
-            }
-            else
-            {
-                LblFooterTotalAmount.Text = "0.00";
-            }
-
-            if (footerOnlineAmount > 0)
-            {
-                LblFooterOnlineAmount.Text = Convert.ToString(footerOnlineAmount);
-
-                foreach (GridViewRow row in GrdPaymentMode.Rows)
-                {
-                    if (row.RowType == DataControlRowType.DataRow)
-                    {
-                        DropDownList GrdDdlPaymentMode = (DropDownList)row.FindControl("GrdDdlPaymentMode"); // For TemplateFields
-                        TextBox GrdTxtAmount = (TextBox)row.FindControl("GrdTxtAmount");
-                        GrdTxtAmount.Text = (GrdTxtAmount.Text == "") ? "0" : GrdTxtAmount.Text;
-
-                        if (GrdDdlPaymentMode.SelectedValue != "")
-                        {
-                            if (GrdDdlPaymentMode.SelectedValue == "BANK_TRANSFER")
-                            {
-                                footerPayModeTotal = 0.00M;
-                                GrdTxtAmount.Text = Convert.ToDecimal(footerOnlineAmount).ToString();
-                                footerPayModeTotal = footerOnlineAmount;
-                            }
-                            else
-                            {
-                                footerPayModeTotal += Convert.ToDecimal(GrdTxtAmount.Text);
-                            }
-                        }
-                    }
-
-                    Label LblFooterPaymentTotal = (Label)GrdPaymentMode.FooterRow.FindControl("LblFooterPaymentTotal");
-                    LblFooterPaymentTotal.Text = "Total Amount: " + Convert.ToString(footerPayModeTotal);
-                    LblFooterShortageAmount.Text = (Convert.ToDecimal(LblFooterTotalAmount.Text) - footerPayModeTotal).ToString();
-                }
-            }
-            else
-            {
-                LblFooterOnlineAmount.Text = "0.00";
-            }
-
-            LblFooterFinalAmount.Text = Convert.ToString(footerTotalAmount - footerOnlineAmount);
-
-            if (GrdDeliveryInfo.FooterRow != null)
-            {
-                if (footerTotalQuantity > 0)
-                {
-                    Label LblFooterTotalQuantity = (Label)GrdDeliveryInfo.FooterRow.FindControl("LblFooterTotalQuantity");
-                    if (LblFooterTotalQuantity != null)
-                    {
-                        LblFooterTotalQuantity.Text = "Total Quantity: " + footerTotalQuantity.ToString();
-                        GrdDeliveryInfo.FooterRow.Cells[2].CssClass = "alignFooterTextRight";
-                    }
-                }
-
-                if (footerOnlineQuantity > 0)
-                {
-                    Label LblFooterTotalOnlineQty = (Label)GrdDeliveryInfo.FooterRow.FindControl("LblFooterTotalOnlineQty");
-                    if (LblFooterTotalOnlineQty != null)
-                    {
-                        LblFooterTotalOnlineQty.Text = "Online Quantity: " + footerOnlineQuantity.ToString();
-                        GrdDeliveryInfo.FooterRow.Cells[3].CssClass = "alignFooterTextRight";
-                    }
-                }
-            }
-        }
-
         private bool checkIfDeliveryRecordExists()
         {
             try
@@ -1624,6 +1247,85 @@ namespace InventoryManagement
                 {
                     return false;
                 }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        protected void DdlEmployeeId_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                // Check if Delivery Date and Employee ID have values
+                if (string.IsNullOrWhiteSpace(TxtDeliveryDate.Text))
+                {
+                    // Show error message for Delivery Date
+                    ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", "showMandatoryMessage('Please select a Delivery Date.');", true);
+                    return;
+                }
+
+                if (DdlEmployeeId.SelectedValue == "0" || string.IsNullOrWhiteSpace(DdlEmployeeId.SelectedValue))
+                {
+                    HdnFieldRoleId.Value = "";
+                }
+                else
+                {
+                    DataTable dtEmployee = (DataTable)ViewState["dtEmployees"];
+                    if (dtEmployee != null)
+                    {
+                        DataView dvEmployees = dtEmployee.DefaultView;
+                        dvEmployees.RowFilter = "emp_code = '" + DdlEmployeeId.SelectedValue.Trim() + "'";
+                        if (dvEmployees.Count > 0)
+                        {
+                            HdnFieldRoleId.Value = dvEmployees[0]["role_id"].ToString();
+                        }
+                        else
+                        {
+                            HdnFieldRoleId.Value = "";
+                        }
+                    }
+                    else
+                    {
+                        HdnFieldRoleId.Value = "";
+                    }
+                }
+
+                ViewState["dtDeliveryInfo"] = null;
+                ViewState["dtPaymentInfo"] = null;
+                BindDeliveryGridView();
+                ShowOrHideButtons();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        protected void TxtDeliveryDate_TextChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                // Check if Delivery Date and Employee ID have values
+                if (string.IsNullOrWhiteSpace(TxtDeliveryDate.Text))
+                {
+                    // Show error message for Delivery Date
+                    ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", "showMandatoryMessage('Please select a Delivery Date.');", true);
+                    return;
+                }
+
+                /*if (DdlEmployeeId.SelectedValue == "0" || string.IsNullOrWhiteSpace(DdlEmployeeId.SelectedValue))
+                {
+                    // Show error message for Employee ID
+                    ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", "showMandatoryMessage('Please select an Employee ID.');", true);
+                    return;
+                }*/
+
+                ViewState["dtDeliveryInfo"] = null;
+                ViewState["dtPaymentInfo"] = null;
+                BindDeliveryGridView();
+                ShowOrHideButtons();
             }
             catch (Exception)
             {

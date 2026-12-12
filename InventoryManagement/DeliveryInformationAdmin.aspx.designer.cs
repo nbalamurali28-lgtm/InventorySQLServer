@@ -15,6 +15,15 @@ namespace InventoryManagement
     {
 
         /// <summary>
+        /// AjaxUpdatePanel control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.UpdatePanel AjaxUpdatePanel;
+
+        /// <summary>
         /// LblDate control.
         /// </summary>
         /// <remarks>
@@ -69,13 +78,13 @@ namespace InventoryManagement
         protected global::System.Web.UI.WebControls.RequiredFieldValidator RequiredFieldValidatorDdlEmployeeId;
 
         /// <summary>
-        /// BtnView control.
+        /// HdnFieldRoleId control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Button BtnView;
+        protected global::System.Web.UI.WebControls.HiddenField HdnFieldRoleId;
 
         /// <summary>
         /// LblDelivery_Id control.
@@ -105,6 +114,15 @@ namespace InventoryManagement
         protected global::System.Web.UI.WebControls.GridView GrdDeliveryInfo;
 
         /// <summary>
+        /// GrdExpenses control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.GridView GrdExpenses;
+
+        /// <summary>
         /// GrdPaymentMode control.
         /// </summary>
         /// <remarks>
@@ -132,58 +150,49 @@ namespace InventoryManagement
         protected global::System.Web.UI.WebControls.TextBox TxtRemarks;
 
         /// <summary>
-        /// LblFooterTotalAmount control.
+        /// LblSummaryTotalAmount control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label LblFooterTotalAmount;
+        protected global::System.Web.UI.WebControls.Label LblSummaryTotalAmount;
 
         /// <summary>
-        /// LblFooterOnlineAmount control.
+        /// LblSummaryOnlineAmount control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label LblFooterOnlineAmount;
+        protected global::System.Web.UI.WebControls.Label LblSummaryOnlineAmount;
 
         /// <summary>
-        /// LblFooterFinalAmount control.
+        /// LblSummaryExpenseAmount control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label LblFooterFinalAmount;
+        protected global::System.Web.UI.WebControls.Label LblSummaryExpenseAmount;
 
         /// <summary>
-        /// LblFooterExpenseAmount control.
+        /// LblSummaryFinalAmount control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label LblFooterExpenseAmount;
+        protected global::System.Web.UI.WebControls.Label LblSummaryFinalAmount;
 
         /// <summary>
-        /// LblFooterShortageAmount control.
+        /// LblSummaryShortageAmount control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label LblFooterShortageAmount;
-
-        /// <summary>
-        /// GrdExpenses control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.GridView GrdExpenses;
+        protected global::System.Web.UI.WebControls.Label LblSummaryShortageAmount;
 
         /// <summary>
         /// BtnSave control.

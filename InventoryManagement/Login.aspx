@@ -3,7 +3,7 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
-    <title>Login Page</title>
+    <title>ASIGA Inventory Management System</title>
     <!-- Include Bootstrap for modern styling -->
     <%--<script src="Scripts/jquery-3.7.0.min.js"></script>--%>
     <link href="Content/bootstrap.min.css" rel="stylesheet" />
@@ -19,7 +19,7 @@
 
     <style>
         body {
-            background: url('Images/indane-gas-bg.jpg') center/cover no-repeat fixed;
+            background: url('Images/loginBackgroundImage.jpeg') center/cover no-repeat fixed;
             display: flex;
             align-items: center;
             justify-content: center;

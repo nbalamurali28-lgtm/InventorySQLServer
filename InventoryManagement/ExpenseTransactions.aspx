@@ -9,6 +9,8 @@
     <!-- Load Bootstrap JavaScript -->
     <script src="Scripts/bootstrap.bundle.min.js"></script>
 
+    <link href="Custom_CSS/CustomStyles.css" rel="stylesheet" />
+
     <script>
         function calculateExpenseRunningTotal() {
             $(document).ready(function () {
@@ -22,7 +24,7 @@
                     });
 
                     // Update the footer label with the expense total amount
-                    $("[id*=LblFooterExpenseTotal]").text("Total Amount: " + totalExpenses.toFixed(2));
+                    $("[id*=LblFooterExpenseTotal]").text("Total: " + totalExpenses.toFixed(2));
                 });
             });
         }
@@ -78,110 +80,100 @@
         }
     </script>
 
-    <style type="text/css">
-        .pageBody {
-            width: 98%;
-            margin: 1% 0% 0% 1%;
-        }
-
-        .alignRight {
-            text-align: right;
-        }
-
-        .alignFooterTextRight {
-            /*padding: 1% 2.8% 0% 0% !important;*/
-            text-align: right !important;
-            font-weight: 500 !important;
-        }
-
-        .removeGridFooterBorder {
-            border-width: 0px !important;
-            border-style: none !important;
-        }
-    </style>
-
     <main class="shadow p-3 mb-5 bg-white rounded pageBody">
-        <h4 id="title"><%: Title %></h4>
 
-        <div class="">
-            <div class="row p-2">
-                <div class="col-2" style="width: 10%;">
-                    <asp:Label ID="LblDate" runat="server" Text="Expense Date:" class="form-label" Style="vertical-align: middle;"></asp:Label>
+        <div class="section-box bg-white py-2 px-3 mb-3">
+            <div class="row g-3 align-items-center">
+                <!-- Page Title -->
+                <div class="col-auto">
+                    <h4 id="title" class="mb-0 fw-bold"><%: Title %></h4>
                 </div>
-                <div class="col-2" style="width: 15%;">
-                    <asp:TextBox ID="TxtExpenseDate" runat="server" TextMode="Date" CssClass="form-control form-control-sm" TabIndex="1"></asp:TextBox>
-                    <asp:RequiredFieldValidator ID="RequiredFieldValidatorTxtExpenseDate" runat="server" ControlToValidate="TxtExpenseDate" ErrorMessage="Expense Date is required." CssClass="text-danger" Display="Dynamic" />
+
+                <!-- Vertical Divider (Desktop) -->
+                <div class="col-auto d-none d-lg-block">
+                    <div class="vr h-100"></div>
                 </div>
-                <div class="col-2" style="width: 10%;">
-                    <asp:Button ID="BtnView" runat="server" Text="View" OnClick="BtnView_Click" class="btn btn-primary btn-sm"></asp:Button>
+
+                <div class="col-auto d-flex align-items-center gap-2">
+                    <asp:Label ID="LblDate" runat="server" Text="Expense Date:" class="form-label mb-0 text-nowrap"></asp:Label>
+                    <div>
+                        <asp:TextBox ID="TxtExpenseDate" runat="server" TextMode="Date" CssClass="form-control form-control-sm" TabIndex="1"
+                            AutoPostBack="true" OnTextChanged="TxtExpenseDate_TextChanged"></asp:TextBox>
+                        <asp:RequiredFieldValidator ID="RequiredFieldValidatorTxtExpenseDate" runat="server" ControlToValidate="TxtExpenseDate" ErrorMessage="Expense Date is required." CssClass="text-danger" Display="Dynamic" />
+                    </div>
                 </div>
-                <div class="col-2" style="width: 15%;">
-                    <asp:Label ID="LblExpense_Id" runat="server" Text="Expense ID:" class="form-label" Style="vertical-align: middle;" Visible="false"></asp:Label>
-                    <asp:Label ID="LblExpenseId" runat="server" Text="" class="form-label" Style="vertical-align: middle;" Visible="false"></asp:Label>
+                <div class="col-auto ms-lg-auto">
+                    <div class="px-3 py-1 border rounded bg-white">
+                        <asp:Label ID="LblExpense_Id" runat="server" Text="Expense ID:" class="form-label mb-0 text-nowrap" Visible="false"></asp:Label>
+                        <asp:Label ID="LblExpenseId" runat="server" Text="" class="form-label" Visible="false"></asp:Label>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="table-responsive">
-            <!-- Attach reusable column filter to GrdExpenses (skipping column 0 checkbox) -->
-            <uc:GridColumnFilter ID="ExpenseGridFilter" runat="server" TargetGridViewID="GrdExpenses" SkipColumnIndexes="0,2,4,5"></uc:GridColumnFilter>
+        <div class="section-box shadow">
+            <div class="table-responsive">
+                <!-- Attach reusable column filter to GrdExpenses (skipping column 0 checkbox) -->
+                <uc:GridColumnFilter ID="ExpenseGridFilter" runat="server" TargetGridViewID="GrdExpenses" SkipColumnIndexes="0,2,4,5"></uc:GridColumnFilter>
 
-            <asp:GridView ID="GrdExpenses" runat="server" AutoGenerateColumns="false" EnableViewState="true" ShowHeaderWhenEmpty="true"
-                ShowFooter="true" OnRowDataBound="GrdExpenses_RowDataBound" Width="100%" CssClass="table table-striped table-bordered table-hover">
-                <Columns>
-                    <asp:TemplateField HeaderText="" HeaderStyle-CssClass="bg-primary text-white" ItemStyle-HorizontalAlign="Center" ItemStyle-VerticalAlign="Middle">
-                        <ItemTemplate>
-                            <div class="form-check">
-                                <input id="GrdCheckBoxSelect" runat="server" class="form-check-input" type="checkbox" value="" tabindex="1">
-                            </div>
-                        </ItemTemplate>
-                    </asp:TemplateField>
-                    <asp:TemplateField HeaderText="Expense Name" HeaderStyle-CssClass="bg-primary text-white">
-                        <ItemTemplate>
-                            <asp:DropDownList ID="GrdDdlExpenseName" runat="server" AutoPostBack="false" EnableViewState="true"
-                                class="form-select form-select-sm" TabIndex="2" onchange="if (!checkDuplicateProduct('GrdExpenses',this)) return false;">
-                            </asp:DropDownList>
-                        </ItemTemplate>
-                        <FooterTemplate>
-                            <asp:Button ID="btnExpenseAddRow" runat="server" Text="Add Row" OnClick="btnExpenseAddRow_Click" class="btn btn-info btn-sm" />
-                            <asp:Button ID="btnExpenseDeleteRow" runat="server" Text="Delete Row" OnClick="btnExpenseDeleteRow_Click" class="btn btn-info btn-sm" />
-                        </FooterTemplate>
-                    </asp:TemplateField>
-                    <asp:TemplateField HeaderText="Description" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
-                        <ItemTemplate>
-                            <asp:TextBox ID="GrdTxtExpenseDescription" runat="server" TextMode="SingleLine" EnableViewState="true"
-                                class="form-control form-control-sm" TabIndex="3">
-                            </asp:TextBox>
-                        </ItemTemplate>
-                    </asp:TemplateField>
-                    <asp:TemplateField HeaderText="Payment Mode" HeaderStyle-CssClass="bg-primary text-white">
-                        <ItemTemplate>
-                            <asp:DropDownList ID="GrdDdlExpensePaymentMode" runat="server" AutoPostBack="false" EnableViewState="true" class="form-select form-select-sm" TabIndex="4">
-                            </asp:DropDownList>
-                        </ItemTemplate>
-                    </asp:TemplateField>
-                    <asp:TemplateField HeaderText="Amount" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
-                        <ItemTemplate>
-                            <asp:TextBox ID="GrdTxtExpenseAmount" runat="server" TextMode="Number" EnableViewState="true"
-                                min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
-                                class="form-control form-control-sm alignRight" TabIndex="5">
-                            </asp:TextBox>
-                        </ItemTemplate>
-                        <FooterTemplate>
-                            <asp:Label ID="LblFooterExpenseTotal" runat="server" class="form-label alignFooterTextRight"></asp:Label>
-                        </FooterTemplate>
-                    </asp:TemplateField>
-                    <asp:TemplateField HeaderText="Comments" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
-                        <ItemTemplate>
-                            <asp:TextBox ID="GrdTxtExpenseComments" runat="server" TextMode="SingleLine" EnableViewState="true"
-                                class="form-control form-control-sm" TabIndex="6">
-                            </asp:TextBox>
-                        </ItemTemplate>
-                    </asp:TemplateField>
-                </Columns>
-            </asp:GridView>
-            <hr />
+                <asp:GridView ID="GrdExpenses" runat="server" AutoGenerateColumns="false" EnableViewState="true" ShowHeaderWhenEmpty="true"
+                    ShowFooter="true" OnRowDataBound="GrdExpenses_RowDataBound" Width="100%" CssClass="table table-striped table-bordered table-hover">
+                    <Columns>
+                        <asp:TemplateField HeaderText="" HeaderStyle-CssClass="bg-primary text-white" ItemStyle-HorizontalAlign="Center" ItemStyle-VerticalAlign="Middle">
+                            <ItemTemplate>
+                                <div class="form-check">
+                                    <input id="GrdCheckBoxSelect" runat="server" class="form-check-input" type="checkbox" value="" tabindex="1">
+                                </div>
+                            </ItemTemplate>
+                        </asp:TemplateField>
+                        <asp:TemplateField HeaderText="Expense Name" HeaderStyle-CssClass="bg-primary text-white">
+                            <ItemTemplate>
+                                <asp:DropDownList ID="GrdDdlExpenseName" runat="server" AutoPostBack="false" EnableViewState="true"
+                                    class="form-select form-select-sm" TabIndex="2">
+                                </asp:DropDownList>
+                            </ItemTemplate>
+                            <FooterTemplate>
+                                <asp:Button ID="btnExpenseAddRow" runat="server" Text="Add Row" OnClick="btnExpenseAddRow_Click" class="btn btn-info btn-sm" />
+                                <asp:Button ID="btnExpenseDeleteRow" runat="server" Text="Delete Row" OnClick="btnExpenseDeleteRow_Click" class="btn btn-info btn-sm" />
+                            </FooterTemplate>
+                        </asp:TemplateField>
+                        <asp:TemplateField HeaderText="Description" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
+                            <ItemTemplate>
+                                <asp:TextBox ID="GrdTxtExpenseDescription" runat="server" TextMode="SingleLine" EnableViewState="true"
+                                    class="form-control form-control-sm" TabIndex="3">
+                                </asp:TextBox>
+                            </ItemTemplate>
+                        </asp:TemplateField>
+                        <asp:TemplateField HeaderText="Payment Mode" HeaderStyle-CssClass="bg-primary text-white">
+                            <ItemTemplate>
+                                <asp:DropDownList ID="GrdDdlExpensePaymentMode" runat="server" AutoPostBack="false" EnableViewState="true" class="form-select form-select-sm" TabIndex="4">
+                                </asp:DropDownList>
+                            </ItemTemplate>
+                        </asp:TemplateField>
+                        <asp:TemplateField HeaderText="Amount" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
+                            <ItemTemplate>
+                                <asp:TextBox ID="GrdTxtExpenseAmount" runat="server" TextMode="Number" EnableViewState="true"
+                                    min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
+                                    class="form-control form-control-sm alignRight" TabIndex="5">
+                                </asp:TextBox>
+                            </ItemTemplate>
+                            <FooterTemplate>
+                                <asp:Label ID="LblFooterExpenseTotal" runat="server" class="form-label alignFooterTextRight"></asp:Label>
+                            </FooterTemplate>
+                        </asp:TemplateField>
+                        <asp:TemplateField HeaderText="Comments" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
+                            <ItemTemplate>
+                                <asp:TextBox ID="GrdTxtExpenseComments" runat="server" TextMode="SingleLine" EnableViewState="true"
+                                    class="form-control form-control-sm" TabIndex="6">
+                                </asp:TextBox>
+                            </ItemTemplate>
+                        </asp:TemplateField>
+                    </Columns>
+                </asp:GridView>
+            </div>
         </div>
+
+        <hr />
 
         <div class="text-center">
             <div class="row p-2">
@@ -310,7 +302,7 @@
 
             // Trigger Reset button click when OK button in successMessageModal is clicked
             document.getElementById('btnAlert').addEventListener('click', function () {
-                document.getElementById('<%= BtnView.ClientID %>').click();
+                document.getElementById('<%= BtnReset.ClientID %>').click();
             });
 
         </script>

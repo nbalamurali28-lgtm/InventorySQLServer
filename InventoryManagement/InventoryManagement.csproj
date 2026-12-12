@@ -113,6 +113,7 @@
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
     <Content Include="Content\Site.css" />
+    <Content Include="Custom_CSS\CustomStyles.css" />
     <Content Include="Default.aspx" />
     <Content Include="DeliveryInfoProductsReport.aspx" />
     <Content Include="DeliveryInfoPaymentsReport.aspx" />
@@ -139,7 +140,7 @@
     <Content Include="Content\bootstrap-grid.min.css.map" />
     <Content Include="Content\bootstrap-grid.css.map" />
     <Content Include="GridColumnFilter.ascx" />
-    <Content Include="Images\indane-gas-bg.jpg" />
+    <Content Include="Images\loginBackgroundImage.jpeg" />
     <Content Include="Login.aspx" />
     <Content Include="ProductMaster.aspx" />
     <Content Include="EmployeeMaster.aspx" />

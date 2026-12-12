@@ -1,11 +1,8 @@
 ﻿using InventoryManagement.IL;
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Data;
-using System.Linq;
 using System.Text;
-using System.Web;
 using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
@@ -42,21 +39,6 @@ namespace InventoryManagement
             {
                 throw;
             }
-        }
-
-        protected void BtnView_Click(object sender, EventArgs e)
-        {
-            // Check if Expense Date has a value
-            if (string.IsNullOrWhiteSpace(TxtExpenseDate.Text))
-            {
-                // Show error message for Expense Date
-                ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", "showMandatoryMessage('Please select an Expense Date.');", true);
-                return;
-            }
-
-            ViewState["dtExpenseInfo"] = null;
-            BindExpenseGridView();
-            ShowOrHideButtons();
         }
 
         protected void BtnSave_Click(object sender, EventArgs e)
@@ -104,8 +86,18 @@ namespace InventoryManagement
                     }
                 }
 
-                HFieldTransactionType.Value = "Save";
-                ShowResult(objExpenseTransactions.InsertTransaction(arrListExpenseDetail));
+                if (arrListExpenseDetail.Count > 0)
+                {
+                    HFieldTransactionType.Value = "Save";
+                    ShowResult(objExpenseTransactions.InsertTransaction(arrListExpenseDetail));
+                }
+                else
+                {
+                    HFieldTransactionType.Value = "";
+                    string script = $"showErrorMessage('Please enter the expense details.');";
+                    ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", script, true);
+                    return;
+                }
             }
             catch (Exception)
             {
@@ -159,9 +151,18 @@ namespace InventoryManagement
                     }
                 }
 
-                HFieldTransactionType.Value = "Update";
-                ShowResult(objExpenseTransactions.UpdateTransaction(arrListExpenseDetail));
-                //BtnReset_Click(BtnReset, EventArgs.Empty);
+                if (arrListExpenseDetail.Count > 0)
+                {
+                    HFieldTransactionType.Value = "Update";
+                    ShowResult(objExpenseTransactions.UpdateTransaction(arrListExpenseDetail));
+                }
+                else
+                {
+                    HFieldTransactionType.Value = "";
+                    string script = $"showErrorMessage('Please enter the expense details.');";
+                    ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", script, true);
+                    return;
+                }
             }
             catch (Exception)
             {
@@ -337,7 +338,7 @@ namespace InventoryManagement
                     if (footerExpenseTotal >= 0)
                     {
                         Label LblFooterExpenseTotal = (Label)e.Row.Cells[2].FindControl("LblFooterExpenseTotal");
-                        LblFooterExpenseTotal.Text = "Total Amount: " + Convert.ToString(footerExpenseTotal);
+                        LblFooterExpenseTotal.Text = "Total: " + Convert.ToString(footerExpenseTotal);
                         //e.Row.Cells[2].Text = Convert.ToString(footerTotalQuantity);
                         e.Row.Cells[2].CssClass = "alignFooterTextRight";
                     }
@@ -413,7 +414,7 @@ namespace InventoryManagement
                 }
                 else
                 {
-                //    ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", "showSuccessMessage('Transaction failed.','Error');", true);
+                    //    ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", "showSuccessMessage('Transaction failed.','Error');", true);
                 }
                 HFieldTransactionType.Value = "";
             }
@@ -490,12 +491,10 @@ namespace InventoryManagement
                         dt.Rows[i]["description"] = GrdTxtExpenseDescription.Text;
                     }
 
-                    decimal Amount = 0.00M;
                     TextBox GrdTxtExpenseAmount = (TextBox)GrdExpenses.Rows[i].FindControl("GrdTxtExpenseAmount");
                     if (GrdTxtExpenseAmount.Text != "")
                     {
                         dt.Rows[i]["amount"] = GrdTxtExpenseAmount.Text;
-                        Amount = Math.Round(Convert.ToDecimal(GrdTxtExpenseAmount.Text), 2);
                     }
                     else
                     {
@@ -511,6 +510,28 @@ namespace InventoryManagement
 
             ViewState["dtExpenseInfo"] = dt;
             return dt;
+        }
+
+        protected void TxtExpenseDate_TextChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                // Check if Expense Date has a value
+                if (string.IsNullOrWhiteSpace(TxtExpenseDate.Text))
+                {
+                    // Show error message for Expense Date
+                    ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", "showMandatoryMessage('Please select an Expense Date.');", true);
+                    return;
+                }
+
+                ViewState["dtExpenseInfo"] = null;
+                BindExpenseGridView();
+                ShowOrHideButtons();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
         }
     }
 }

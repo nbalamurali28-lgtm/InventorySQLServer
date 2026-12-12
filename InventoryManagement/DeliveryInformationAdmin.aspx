@@ -9,718 +9,593 @@
     <!-- Load Bootstrap JavaScript -->
     <script src="Scripts/bootstrap.bundle.min.js"></script>
 
-    <script>
-        function calculateTotalAmount() {
-            $(document).ready(function () {
-                // Attach keypress event to Quantity and Price textboxes
-                $("[id*=GrdDeliveryInfo] [id*=GrdTxtQuantity], [id*=GrdDeliveryInfo] [id*=GrdTxtPrice]").on("keyup", function () {
-                    // Get the current row of the triggered textbox
-                    var row = $(this).closest("tr");
+    <link href="Custom_CSS/CustomStyles.css" rel="stylesheet" />
 
-                    // Get Quantity and Price values
-                    var quantity = parseInt(row.find("[id*=GrdTxtQuantity]").val()) || 0;
-                    var price = parseFloat(row.find("[id*=GrdTxtPrice]").val()) || 0;
+    <asp:UpdatePanel ID="AjaxUpdatePanel" runat="server">
+        <ContentTemplate>
+            <main class="shadow p-3 mb-5 bg-white rounded pageBody">
 
-                    // Calculate total amount
-                    var totalAmount = (quantity * price).toFixed(2);
-
-                    // Set the total amount in the TotalAmount textbox
-                    row.find("[id*=GrdTxtTotalAmount]").val(totalAmount);
-                });
-            });
-        }
-
-        function calculateRunningTotal() {
-            $(document).ready(function () {
-                // Attach keypress event to Quantity textboxes
-                $("[id*=GrdDeliveryInfo] [id*=GrdTxtQuantity], [id*=GrdDeliveryInfo] [id*=GrdTxtPrice]").on("keyup", function () {
-                    var totalQuantity = 0;
-                    var onlineQuantity = 0;
-                    var totalAmount = 0;
-                    var onlineAmount = 0;
-                    var FinalAmount = 0;
-
-                    var row = $(this).closest("tr"); // Get the current row of the triggered textbox
-
-                    var actualQty = parseInt($(this).val()) || 0;
-                    var onlineQty = parseInt(row.find("[id*=GrdTxtOnlineQty]").val()) || 0;
-                    var product = row.find("[id*=GrdDdlProduct] option:selected").text();
-
-                    if (actualQty < onlineQty) {
-                        //alert('Quantity cannot be lesser than online quantity for the product ' + product);
-                        row.find("[id*=GrdTxtOnlineQty]").val(actualQty);
-                    }
-
-
-                    // Iterate through all Quantity textboxes to calculate the total
-                    $("[id*=GrdDeliveryInfo] [id*=GrdTxtQuantity]").each(function () {
-                        totalQuantity += parseInt($(this).val()) || 0;
-                    });
-
-                    // Update the footer label with the total quantity
-                    $("[id*=LblFooterTotalQuantity]").text("Total Quantity: " + totalQuantity);
-
-                    // Iterate through all Online Quantity textboxes to calculate the total
-                    $("[id*=GrdDeliveryInfo] [id*=GrdTxtTotalAmount]").each(function () {
-                        // Get the current row of the triggered textbox
-                        var row = $(this).closest("tr");
-
-                        // Get Quantity and Price values
-                        var quantity = parseInt(row.find("[id*=GrdTxtQuantity]").val()) || 0;
-                        var price = parseFloat(row.find("[id*=GrdTxtPrice]").val()) || 0;
-
-                        // Calculate total amount
-                        totalAmount += (quantity * price);
-                    });
-
-                    // Update the footer label with the total quantity
-                    $("[id*=LblFooterTotalAmount]").text(totalAmount.toFixed(2));
-
-
-                    // Iterate through all Online Quantity textboxes to calculate the total Online Quantity
-                    $("[id*=GrdDeliveryInfo] [id*=GrdTxtOnlineQty]").each(function () {
-                        //onlineQuantity += parseInt($(this).val()) || 0;
-
-                        // Get the current row of the triggered textbox
-                        var row = $(this).closest("tr");
-
-                        // Get Quantity and Price values
-                        var quantity = parseInt(row.find("[id*=GrdTxtOnlineQty]").val()) || 0;
-                        var price = parseFloat(row.find("[id*=GrdTxtPrice]").val()) || 0;
-
-                        // Calculate total amount
-                        onlineQuantity += quantity;
-                        onlineAmount += (quantity * price);
-
-                        $("[id*=LblFooterTotalOnlineQty]").text("Online Quantity: " + onlineQuantity);
-                        $("[id*=LblFooterOnlineAmount]").text(onlineAmount.toFixed(2));
-                        $("[id*=LblFooterOnlineAmount]").trigger("change");
-                    });
-
-                    if (totalAmount > 0) {
-                        debugger;
-                        FinalAmount = totalAmount - onlineAmount;
-                        $("[id*=LblFooterFinalAmount]").text(FinalAmount.toFixed(2));
-                    }
-                });
-
-                // Attach keypress event to Price textboxes
-                /*$("[id*=GrdDeliveryInfo] [id*=GrdTxtPrice]").on("keyup", function () {
-                    var totalAmount = 0;
- 
-                    // Iterate through all TotalAmount textboxes to calculate the total
-                    $("[id*=GrdDeliveryInfo] [id*=GrdTxtTotalAmount]").each(function () {
-                        totalAmount += parseFloat($(this).val()) || 0;
-                    });
- 
-                    // Update the footer label with the total quantity
-                    $("[id*=LblFooterTotalAmount]").text("Total Amount: " + totalAmount.toFixed(2));
-                });*/
-            });
-        }
-
-        function calculateOnlineRunningTotal() {
-            $(document).ready(function () {
-                // Attach keypress event to Online Quantity textboxes
-                $("[id*=GrdDeliveryInfo] [id*=GrdTxtOnlineQty]").on("keyup", function () {
-                    var onlineQuantity = 0;
-                    var onlineAmount = 0;
-                    var FinalAmount = 0;
-
-                    var row = $(this).closest("tr"); // Get the current row of the triggered textbox
-
-                    var onlineQty = parseInt($(this).val()) || 0;
-                    var actualQty = parseInt(row.find("[id*=GrdTxtQuantity]").val()) || 0;
-                    var product = row.find("[id*=GrdDdlProduct] option:selected").text();
-
-                    if (onlineQty > actualQty) {
-                        //alert('Quantity cannot be lesser than online quantity for the product ' + product);
-                        row.find("[id*=GrdTxtOnlineQty]").val(actualQty);
-                    }
-
-                    // Iterate through all Online Quantity textboxes to calculate the total
-                    $("[id*=GrdDeliveryInfo] [id*=GrdTxtOnlineQty]").each(function () {
-                        onlineQuantity += parseInt($(this).val()) || 0;
-
-                        // Get the current row of the triggered textbox
-                        var row = $(this).closest("tr");
-
-                        // Get Quantity and Price values
-                        var quantity = parseInt(row.find("[id*=GrdTxtOnlineQty]").val()) || 0;
-                        var price = parseFloat(row.find("[id*=GrdTxtPrice]").val()) || 0;
-
-                        // Calculate total amount
-                        onlineAmount += (quantity * price);
-                    });
-
-                    // Update the footer label with the online total quantity
-                    $("[id*=LblFooterTotalOnlineQty]").text("Online Quantity: " + onlineQuantity);
-
-                    // Update the footer label with the online total amount
-                    $("[id*=LblFooterOnlineAmount]").text(onlineAmount.toFixed(2));
-                    $("[id*=LblFooterOnlineAmount]").trigger("change");
-
-                    //if (onlineAmount > 0) {
-                    debugger;
-                    var totalAmount = $("[id*=LblFooterTotalAmount]").text();
-                    FinalAmount = totalAmount - onlineAmount;
-                    $("[id*=LblFooterFinalAmount]").text(FinalAmount.toFixed(2));
-                    //}
-                });
-            });
-        }
-
-        function calculatePaymentRunningTotal() {
-            $(document).ready(function () {
-                // Attach keypress event to TotalAmount textboxes
-                $("[id*=GrdPaymentMode] [id*=GrdTxtAmount]").on("keyup", function () {
-                    var totalPayment = 0;
-
-                    // Iterate through all TotalAmount textboxes to calculate the total
-                    $("[id*=GrdPaymentMode] [id*=GrdTxtAmount]").each(function () {
-                        totalPayment += parseFloat($(this).val()) || 0;
-                    });
-
-                    // Update the footer label with the total amount
-                    $("[id*=LblFooterPaymentTotal]").text("Total Amount: " + totalPayment.toFixed(2));
-
-                    var totalAmount = $("[id*=LblFooterTotalAmount]").text();
-                    //var FinalAmount = $("[id*=LblFooterFinalAmount]").text();
-                    var expenseAmount = parseFloat($("[id*=LblFooterExpenseAmount]").text());
-                    $("[id*=LblFooterShortageAmount]").text((totalAmount - totalPayment - expenseAmount).toFixed(2));
-                });
-            });
-        }
-
-        function setOnlineAmountToPaymentGrid() {
-            $(document).ready(function () {
-                // Attach keypress event to Online Amount textboxes
-                $("[id*=LblFooterOnlineAmount]").on("change", function () {
-                    var onlineAmount = parseFloat($(this).text()) || 0;
-                    // Set the online amount to the first row of the PaymentMode grid
-                    var firstRow = $("[id*=GrdPaymentMode] tr").eq(1); // Get the first data row (index 1)
-                    firstRow.find("[id*=GrdTxtAmount]").val(onlineAmount.toFixed(2));
-                    // Trigger the keyup event to recalculate the payment total
-                    firstRow.find("[id*=GrdTxtAmount]").trigger("keyup");
-
-                    // Update the footer label with the total amount
-                    /*if (onlineAmount > 0) {
-                        var totalAmount = $("[id*=LblFooterTotalAmount]").text();
-                        $("[id*=LblFooterShortageAmount]").text((totalAmount - onlineAmount).toFixed(2));
-                    }*/
-                });
-            });
-        }
-
-        function calculateExpenseRunningTotal() {
-            $(document).ready(function () {
-                // Attach keypress event to TotalAmount textboxes
-                $("[id*=GrdExpenses] [id*=GrdTxtExpenseAmount]").on("keyup", function () {
-                    var totalExpenses = 0;
-                    var totalAmount = 0;
-                    var onlineAmount = 0;
-                    var FinalAmount = 0;
-                    var totalPayment = 0;
-
-                    // Iterate through all TotalAmount textboxes to calculate the total
-                    $("[id*=GrdExpenses] [id*=GrdTxtExpenseAmount]").each(function () {
-                        totalExpenses += parseFloat($(this).val()) || 0;
-                    });
-
-                    // Update the footer label with the expense total amount
-                    $("[id*=LblFooterExpenseTotal]").text("Total Amount: " + totalExpenses.toFixed(2));
-
-                    if (totalExpenses >= 0) {
-                        debugger;
-                        totalAmount = $("[id*=LblFooterTotalAmount]").text();
-                        onlineAmount = $("[id*=LblFooterOnlineAmount]").text();
-                        FinalAmount = $("[id*=LblFooterFinalAmount]").text();
-
-                        //FinalAmount = (totalAmount - onlineAmount) - totalExpenses;
-                        //$("[id*=LblFooterFinalAmount]").text(FinalAmount.toFixed(2));
-
-                        totalPayment = parseFloat($("[id*=LblFooterPaymentTotal]").text().replace("Total Amount: ", ""));
-
-                        $("[id*=LblFooterExpenseAmount]").text((totalExpenses).toFixed(2));
-                        $("[id*=LblFooterShortageAmount]").text((totalAmount - totalPayment - totalExpenses).toFixed(2));
-                    }
-                });
-            });
-        }
-
-        //function pageLoad(sender, args) {
-        // Call the functions to attach the events
-        calculateTotalAmount();
-        calculateRunningTotal();
-        calculateOnlineRunningTotal();
-        calculatePaymentRunningTotal();
-        setOnlineAmountToPaymentGrid();
-        calculateExpenseRunningTotal();
-        //}
-    </script>
-
-    <script type="text/javascript">
-        function checkDuplicateProduct(gridViewId, ddl) {
-            var selectedValue = ddl.value;
-
-            // Ignore empty/default placeholder selection
-            if (selectedValue === "" || selectedValue === "0") {
-                return true;
-            }
-
-            // Get the parent GridView table
-            var grid;
-            debugger;
-            if (gridViewId == "GrdDeliveryInfo") {
-                grid = document.getElementById('<%= GrdDeliveryInfo.ClientID %>');
-            } else if (gridViewId == "GrdPaymentMode") {
-                grid = document.getElementById('<%= GrdPaymentMode.ClientID %>');
-            } else if (gridViewId == "GrdExpenses") {
-                grid = document.getElementById('<%= GrdExpenses.ClientID %>');
-            }
-
-            if (!grid) return true;
-
-            // Find all product dropdowns inside the GridView
-            var dropdowns;
-            var duplicateCount = 0;
-
-            if (gridViewId == "GrdDeliveryInfo") {
-                dropdowns = grid.querySelectorAll("select[id*='GrdDdlProduct']");
-            } else if (gridViewId == "GrdPaymentMode") {
-                dropdowns = grid.querySelectorAll("select[id*='GrdDdlPaymentMode']");
-            } else if (gridViewId == "GrdExpenses") {
-                dropdowns = grid.querySelectorAll("select[id*='GrdDdlExpenseCategory']");
-            }
-
-            for (var i = 0; i < dropdowns.length; i++) {
-                if (dropdowns[i].value === selectedValue) {
-                    duplicateCount++;
-                }
-            }
-
-            if (duplicateCount > 1) {
-                var productText = ddl.options[ddl.selectedIndex].text;
-                //alert("Duplicate entry: '" + productText + "' is already selected in another row.");
-                showErrorMessage("Duplicate Entry: '" + productText + "' is already selected in another row.");
-
-                // Reset the newly changed dropdown back to default
-                ddl.value = ""; // Change to "0" if your default item value is "0"
-                ddl.focus();
-                return false;
-            }
-
-            return true;
-        }
-    </script>
-
-    <style type="text/css">
-        .pageBody {
-            width: 98%;
-            margin: 1% 0% 0% 1%;
-        }
-
-        .alignRight {
-            text-align: right;
-        }
-
-        .alignFooterTextRight {
-            /*padding: 1% 2.8% 0% 0% !important;*/
-            text-align: right !important;
-            font-weight: 500 !important;
-        }
-
-        .removeGridFooterBorder {
-            border-width: 0px !important;
-            border-style: none !important;
-        }
-    </style>
-
-    <%--<asp:UpdatePanel ID="AjaxUpdatePanel" runat="server">
-        <ContentTemplate>--%>
-    <main class="shadow p-3 mb-5 bg-white rounded pageBody">
-        <h4 id="title"><%: Title %></h4>
-
-        <div class="">
-            <div class="row p-2">
-                <div class="col-2" style="width: 10%;">
-                    <asp:Label ID="LblDate" runat="server" Text="Delivery Date:" class="form-label" Style="vertical-align: middle;"></asp:Label>
-                </div>
-                <div class="col-2" style="width: 15%;">
-                    <asp:TextBox ID="TxtDeliveryDate" runat="server" TextMode="Date" CssClass="form-control form-control-sm" TabIndex="1"></asp:TextBox>
-                    <asp:RequiredFieldValidator ID="RequiredFieldValidatorTxtDeliveryDate" runat="server" ControlToValidate="TxtDeliveryDate" ErrorMessage="Delivery Date is required." CssClass="text-danger" Display="Dynamic" />
-                </div>
-                <div class="col-3" style="width: 30%;">
-                    <div class="row">
-                        <div class="col-4" style="display: flex; align-items: center; padding-right: 0;">
-                            <asp:Label ID="LblEmployee" runat="server" Text="Employee ID:" class="form-label" Style="vertical-align: middle; margin-bottom: 0;"></asp:Label>
+                <div class="section-box bg-white py-2 px-3 mb-3">
+                    <div class="row g-3 align-items-center">
+                        <!-- Page Title -->
+                        <div class="col-auto">
+                            <h4 id="title" class="mb-0 fw-bold"><%: Title %></h4>
                         </div>
-                        <div class="col-8" style="padding-left: 5px;">
-                            <asp:DropDownList ID="DdlEmployeeId" runat="server" AutoPostBack="false" EnableViewState="true" CssClass="form-select form-select-sm" TabIndex="2">
-                            </asp:DropDownList>
-                            <asp:RequiredFieldValidator ID="RequiredFieldValidatorDdlEmployeeId" runat="server" ControlToValidate="DdlEmployeeId" InitialValue="" ErrorMessage="Employee ID is required." CssClass="text-danger" Display="Dynamic" />
-                        </div>
-                    </div>
-                </div>
-                <div class="col-2" style="width: 10%;">
-                    <asp:Button ID="BtnView" runat="server" Text="View" OnClick="BtnView_Click" class="btn btn-primary btn-sm"></asp:Button>
-                </div>
-                <div class="col-2" style="width: 15%;">
-                    <asp:Label ID="LblDelivery_Id" runat="server" Text="Delivery ID:" class="form-label" Style="vertical-align: middle;"></asp:Label>
-                    <asp:Label ID="LblDeliveryId" runat="server" Text="" class="form-label" Style="vertical-align: middle;"></asp:Label>
-                </div>
-            </div>
-        </div>
 
-        <div class="table-responsive">
-            <asp:GridView ID="GrdDeliveryInfo" runat="server" AutoGenerateColumns="false" EnableViewState="true" ShowHeaderWhenEmpty="true"
-                ShowFooter="true" OnRowDataBound="GrdDeliveryInfo_RowDataBound" CssClass="table table-striped table-bordered table-hover">
-                <Columns>
-                    <asp:TemplateField HeaderText="" HeaderStyle-CssClass="bg-primary text-white" ItemStyle-HorizontalAlign="Center" ItemStyle-VerticalAlign="Middle">
-                        <ItemTemplate>
-                            <div class="form-check">
-                                <input id="GrdCheckBoxSelect" runat="server" class="form-check-input" type="checkbox" value="">
+                        <!-- Vertical Divider (Desktop) -->
+                        <div class="col-auto d-none d-lg-block">
+                            <div class="vr h-100"></div>
+                        </div>
+
+                        <div class="col-auto d-flex align-items-center gap-2">
+                            <asp:Label ID="LblDate" runat="server" Text="Delivery Date:" class="form-label mb-0 text-nowrap"></asp:Label>
+                            <div>
+                                <asp:TextBox ID="TxtDeliveryDate" runat="server" TextMode="Date" CssClass="form-control form-control-sm"
+                                    AutoPostBack="true" OnTextChanged="TxtDeliveryDate_TextChanged" TabIndex="1"></asp:TextBox>
+                                <asp:RequiredFieldValidator ID="RequiredFieldValidatorTxtDeliveryDate" runat="server" ControlToValidate="TxtDeliveryDate" ErrorMessage="Delivery Date is required." CssClass="text-danger" Display="Dynamic" />
                             </div>
-                        </ItemTemplate>
-                    </asp:TemplateField>
-                    <asp:TemplateField HeaderText="Product" HeaderStyle-CssClass="bg-primary text-white">
-                        <ItemTemplate>
-                            <asp:DropDownList ID="GrdDdlProduct" runat="server" AutoPostBack="true" OnSelectedIndexChanged="GrdDdlProduct_SelectedIndexChanged"
-                                EnableViewState="true" class="form-select form-select-sm" TabIndex="1" onchange="if (!checkDuplicateProduct('GrdDeliveryInfo',this)) return false;">
-                            </asp:DropDownList>
-                            <asp:HiddenField ID="GrdHdnFieldFlexiPrice" runat="server" EnableViewState="true" />
-                        </ItemTemplate>
-                        <FooterTemplate>
-                            <asp:Button ID="btnAddRow" runat="server" Text="Add Row" OnClick="btnAddRow_Click" class="btn btn-info btn-sm" />
-                            <asp:Button ID="btnDeleteRow" runat="server" Text="Delete Row" OnClick="btnDeleteRow_Click" class="btn btn-info btn-sm" />
-                        </FooterTemplate>
-                    </asp:TemplateField>
-                    <asp:TemplateField HeaderText="Quantity" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
-                        <ItemTemplate>
-                            <asp:TextBox ID="GrdTxtQuantity" runat="server" TextMode="Number" EnableViewState="true"
-                                min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
-                                class="form-control form-control-sm alignRight" TabIndex="2">
-                            </asp:TextBox>
-                        </ItemTemplate>
-                        <FooterTemplate>
-                            <asp:Label ID="LblFooterTotalQuantity" runat="server" class="form-label alignFooterTextRight"></asp:Label>
-                        </FooterTemplate>
-                    </asp:TemplateField>
-                    <asp:TemplateField HeaderText="Online" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
-                        <ItemTemplate>
-                            <asp:TextBox ID="GrdTxtOnlineQty" runat="server" TextMode="Number" EnableViewState="true"
-                                min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
-                                class="form-control form-control-sm alignRight" TabIndex="3">
-                            </asp:TextBox>
-                        </ItemTemplate>
-                        <FooterTemplate>
-                            <asp:Label ID="LblFooterTotalOnlineQty" runat="server" class="form-label alignFooterTextRight"></asp:Label>
-                        </FooterTemplate>
-                    </asp:TemplateField>
-                    <asp:TemplateField HeaderText="Price" HeaderStyle-CssClass="bg-primary text-white">
-                        <ItemTemplate>
-                            <asp:TextBox ID="GrdTxtPrice" runat="server" TextMode="Number" ReadOnly="true" EnableViewState="true"
-                                min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
-                                class="form-control form-control-sm alignRight" TabIndex="4">
-                            </asp:TextBox>
-                        </ItemTemplate>
-                    </asp:TemplateField>
-                    <asp:TemplateField HeaderText="Total Amount" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
-                        <ItemTemplate>
-                            <asp:TextBox ID="GrdTxtTotalAmount" runat="server" TextMode="Number" EnableViewState="true" ReadOnly="true"
-                                min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
-                                class="form-control form-control-sm alignRight" TabIndex="5">
-                            </asp:TextBox>
-                        </ItemTemplate>
-                        <FooterTemplate>
-                        </FooterTemplate>
-                    </asp:TemplateField>
-                    <asp:TemplateField HeaderText="Comments" HeaderStyle-CssClass="bg-primary text-white">
-                        <ItemTemplate>
-                            <asp:TextBox ID="GrdTxtRemarks" runat="server" EnableViewState="true" class="form-control form-control-sm" TabIndex="6"></asp:TextBox>
-                        </ItemTemplate>
-                    </asp:TemplateField>
-                </Columns>
-                <FooterStyle CssClass="removeGridFooterBorder" />
-            </asp:GridView>
-            <hr />
-        </div>
+                        </div>
 
-        <div class="table">
-            <div class="row">
-                <div class="col-5">
-                    <asp:GridView ID="GrdPaymentMode" runat="server" AutoGenerateColumns="false" EnableViewState="true" ShowHeaderWhenEmpty="true"
-                        ShowFooter="true" OnRowDataBound="GrdPaymentMode_RowDataBound" Width="100%" CssClass="table table-striped table-bordered table-hover">
-                        <Columns>
-                            <asp:TemplateField HeaderText="" HeaderStyle-CssClass="bg-primary text-white" ItemStyle-HorizontalAlign="Center" ItemStyle-VerticalAlign="Middle">
-                                <ItemTemplate>
-                                    <div class="form-check">
-                                        <input id="GrdCheckBoxSelect" runat="server" class="form-check-input" type="checkbox" value="">
-                                    </div>
-                                </ItemTemplate>
-                            </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Payment Mode" HeaderStyle-CssClass="bg-primary text-white">
-                                <ItemTemplate>
-                                    <asp:DropDownList ID="GrdDdlPaymentMode" runat="server" AutoPostBack="false" EnableViewState="true"
-                                        class="form-select form-select-sm" TabIndex="1" onchange="if (!checkDuplicateProduct('GrdPaymentMode',this)) return false;">
-                                    </asp:DropDownList>
-                                </ItemTemplate>
-                                <FooterTemplate>
-                                    <asp:Button ID="btnPaymentAddRow" runat="server" Text="Add Row" OnClick="btnPaymentAddRow_Click" class="btn btn-info btn-sm" />
-                                    <asp:Button ID="btnPaymentDeleteRow" runat="server" Text="Delete Row" OnClick="btnPaymentDeleteRow_Click" class="btn btn-info btn-sm" />
-                                </FooterTemplate>
-                            </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Amount" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
-                                <ItemTemplate>
-                                    <asp:TextBox ID="GrdTxtAmount" runat="server" TextMode="Number" EnableViewState="true"
-                                        min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
-                                        class="form-control form-control-sm alignRight" TabIndex="2">
-                                    </asp:TextBox>
-                                </ItemTemplate>
-                                <FooterTemplate>
-                                    <asp:Label ID="LblFooterPaymentTotal" runat="server" class="form-label alignFooterTextRight"></asp:Label>
-                                </FooterTemplate>
-                            </asp:TemplateField>
-                        </Columns>
-                    </asp:GridView>
+                        <div class="col-md-4 col-sm-6 d-flex align-items-center gap-2">
+                            <asp:Label ID="LblEmployee" runat="server" Text="Employee ID:" class="form-label mb-0 text-nowrap"></asp:Label>
+                            <div class="flex-grow-1">
+                                <asp:DropDownList ID="DdlEmployeeId" runat="server" AutoPostBack="true" EnableViewState="true"
+                                    CssClass="form-select form-select-sm" OnSelectedIndexChanged="DdlEmployeeId_SelectedIndexChanged" TabIndex="2">
+                                </asp:DropDownList>
+                                <asp:RequiredFieldValidator ID="RequiredFieldValidatorDdlEmployeeId" runat="server" ControlToValidate="DdlEmployeeId" InitialValue="" ErrorMessage="Employee ID is required." CssClass="text-danger" Display="Dynamic" />
+                                <asp:HiddenField ID="HdnFieldRoleId" runat="server" EnableViewState="true" Value="" />
+                            </div>
+                        </div>
+
+                        <div class="col-auto ms-lg-auto">
+                            <div class="px-3 py-1 border rounded bg-white">
+                                <asp:Label ID="LblDelivery_Id" runat="server" Text="Delivery ID:" class="form-label mb-0 text-nowrap"></asp:Label>
+                                <asp:Label ID="LblDeliveryId" runat="server" Text="" class="form-label mb-0 text-nowrap"></asp:Label>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="col-4">
-                    <asp:Label ID="LblRemarks" runat="server" Text="Remarks:" class="form-label"></asp:Label>
-                    <br />
-                    <asp:TextBox ID="TxtRemarks" runat="server" TextMode="MultiLine" EnableViewState="true" class="form-control form-control-sm"
-                        Style="margin: 2% 0% 0% 0%; width: 100%; height: 45%;" TabIndex="10">
-                    </asp:TextBox>
+
+                <div class="section-box shadow">
+                    <div class="table-responsive">
+                        <asp:GridView ID="GrdDeliveryInfo" runat="server" AutoGenerateColumns="false" EnableViewState="true" ShowHeaderWhenEmpty="true"
+                            ShowFooter="true" OnRowDataBound="GrdDeliveryInfo_RowDataBound" CssClass="table table-striped table-bordered table-hover">
+                            <Columns>
+                                <asp:TemplateField HeaderText="" HeaderStyle-CssClass="bg-primary text-white" ItemStyle-HorizontalAlign="Center" ItemStyle-VerticalAlign="Middle">
+                                    <ItemTemplate>
+                                        <div class="form-check">
+                                            <input id="GrdCheckBoxSelect" runat="server" class="form-check-input" type="checkbox" value="">
+                                        </div>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Product" HeaderStyle-CssClass="bg-primary text-white">
+                                    <ItemTemplate>
+                                        <asp:DropDownList ID="GrdDdlProduct" runat="server" AutoPostBack="true" OnSelectedIndexChanged="GrdDdlProduct_SelectedIndexChanged"
+                                            EnableViewState="true" class="form-select form-select-sm" TabIndex="1">
+                                        </asp:DropDownList>
+                                        <asp:HiddenField ID="GrdHdnFieldFlexiPrice" runat="server" EnableViewState="true" />
+                                    </ItemTemplate>
+                                    <FooterTemplate>
+                                        <asp:Button ID="btnAddRow" runat="server" Text="Add Row" OnClick="btnAddRow_Click" class="btn btn-info btn-sm btn-add-row" />
+                                        <asp:Button ID="btnDeleteRow" runat="server" Text="Delete Row" OnClick="btnDeleteRow_Click" class="btn btn-info btn-sm btn-delete-row" />
+                                    </FooterTemplate>
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Quantity" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
+                                    <ItemTemplate>
+                                        <asp:TextBox ID="GrdTxtQuantity" runat="server" TextMode="Number" EnableViewState="true"
+                                            min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
+                                            class="form-control form-control-sm alignRight del-qty" TabIndex="2">
+                                        </asp:TextBox>
+                                    </ItemTemplate>
+                                    <FooterTemplate>
+                                        <asp:Label ID="lblTotalDeliveryQty" runat="server" class="form-label alignFooterTextRight"></asp:Label>
+                                    </FooterTemplate>
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Online" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
+                                    <ItemTemplate>
+                                        <asp:TextBox ID="GrdTxtOnlineQty" runat="server" TextMode="Number" EnableViewState="true"
+                                            min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
+                                            class="form-control form-control-sm alignRight del-online" TabIndex="3">
+                                        </asp:TextBox>
+                                    </ItemTemplate>
+                                    <FooterTemplate>
+                                        <asp:Label ID="lblTotalOnlineQty" runat="server" class="form-label alignFooterTextRight"></asp:Label>
+                                    </FooterTemplate>
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Price" HeaderStyle-CssClass="bg-primary text-white">
+                                    <ItemTemplate>
+                                        <asp:TextBox ID="GrdTxtPrice" runat="server" TextMode="Number" ReadOnly="true" EnableViewState="true"
+                                            min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
+                                            class="form-control form-control-sm alignRight del-price" TabIndex="4">
+                                        </asp:TextBox>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Total Amount" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
+                                    <ItemTemplate>
+                                        <asp:TextBox ID="GrdTxtTotalAmount" runat="server" TextMode="Number" EnableViewState="true" ReadOnly="true"
+                                            min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
+                                            class="form-control form-control-sm alignRight del-total" TabIndex="5">
+                                        </asp:TextBox>
+                                    </ItemTemplate>
+                                    <FooterTemplate>
+                                        <asp:Label ID="lblTotalDeliveryAmt" runat="server" class="form-label alignFooterTextRight"></asp:Label>
+                                    </FooterTemplate>
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Comments" HeaderStyle-CssClass="bg-primary text-white">
+                                    <ItemTemplate>
+                                        <asp:TextBox ID="GrdTxtRemarks" runat="server" EnableViewState="true" class="form-control form-control-sm" TabIndex="6"></asp:TextBox>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+                            </Columns>
+                            <FooterStyle CssClass="removeGridFooterBorder" />
+                        </asp:GridView>
+                        <%--<hr />--%>
+                    </div>
                 </div>
-                <div class="col-3">
-                    <ul class="list-group">
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span style="font-weight: 600;">Total Amount:</span>
-                            <span class="badge bg-primary badge-pill">
-                                <asp:Label ID="LblFooterTotalAmount" runat="server" class="form-label"></asp:Label>
-                            </span>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span style="font-weight: 600;">Online Amount:</span>
-                            <span class="badge bg-primary badge-pill">
-                                <asp:Label ID="LblFooterOnlineAmount" runat="server" class="form-label"></asp:Label>
-                            </span>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span style="font-weight: 600;">Final Amount:</span>
-                            <span class="badge bg-success badge-pill">
-                                <asp:Label ID="LblFooterFinalAmount" runat="server" class="form-label"></asp:Label>
-                            </span>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span style="font-weight: 600;">Expense Amount:</span>
-                            <span class="badge bg-warning badge-pill">
-                                <asp:Label ID="LblFooterExpenseAmount" runat="server" class="form-label"></asp:Label>
-                            </span>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span style="font-weight: 600;">Shortage Amount:</span>
-                            <span class="badge bg-danger badge-pill">
-                                <asp:Label ID="LblFooterShortageAmount" runat="server" class="form-label"></asp:Label>
-                            </span>
-                        </li>
-                    </ul>
-                </div>
+
                 <hr />
-            </div>
-            <div class="row">
-                <h4 id="ExpTitle"><span style="color: #2fa4e7 !important;">Expense Details</span></h4>
-                <div class="col-12">
-                    <asp:GridView ID="GrdExpenses" runat="server" AutoGenerateColumns="false" EnableViewState="true" ShowHeaderWhenEmpty="true"
-                        ShowFooter="true" OnRowDataBound="GrdExpenses_RowDataBound" Width="100%" CssClass="table table-striped table-bordered table-hover">
-                        <Columns>
-                            <asp:TemplateField HeaderText="" HeaderStyle-CssClass="bg-primary text-white" ItemStyle-HorizontalAlign="Center" ItemStyle-VerticalAlign="Middle">
-                                <ItemTemplate>
-                                    <div class="form-check">
-                                        <input id="GrdCheckBoxSelect" runat="server" class="form-check-input" type="checkbox" value="" tabindex="1">
-                                    </div>
-                                </ItemTemplate>
-                            </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Expense Category" HeaderStyle-CssClass="bg-primary text-white">
-                                <ItemTemplate>
-                                    <asp:DropDownList ID="GrdDdlExpenseCategory" runat="server" AutoPostBack="false" EnableViewState="true"
-                                        class="form-select form-select-sm" TabIndex="2" onchange="if (!checkDuplicateProduct('GrdExpenses',this)) return false;">
-                                    </asp:DropDownList>
-                                </ItemTemplate>
-                                <FooterTemplate>
-                                    <asp:Button ID="btnExpenseAddRow" runat="server" Text="Add Row" OnClick="btnExpenseAddRow_Click" class="btn btn-info btn-sm" />
-                                    <asp:Button ID="btnExpenseDeleteRow" runat="server" Text="Delete Row" OnClick="btnExpenseDeleteRow_Click" class="btn btn-info btn-sm" />
-                                </FooterTemplate>
-                            </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Description" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
-                                <ItemTemplate>
-                                    <asp:TextBox ID="GrdTxtExpenseDescription" runat="server" TextMode="SingleLine" EnableViewState="true"
-                                        class="form-control form-control-sm" TabIndex="3">
-                                    </asp:TextBox>
-                                </ItemTemplate>
-                            </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Payment Mode" HeaderStyle-CssClass="bg-primary text-white">
-                                <ItemTemplate>
-                                    <asp:DropDownList ID="GrdDdlExpensePaymentMode" runat="server" AutoPostBack="false" EnableViewState="true" class="form-select form-select-sm" TabIndex="4">
-                                    </asp:DropDownList>
-                                </ItemTemplate>
-                            </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Amount" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
-                                <ItemTemplate>
-                                    <asp:TextBox ID="GrdTxtExpenseAmount" runat="server" TextMode="Number" EnableViewState="true"
-                                        min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
-                                        class="form-control form-control-sm alignRight" TabIndex="5">
-                                    </asp:TextBox>
-                                </ItemTemplate>
-                                <FooterTemplate>
-                                    <asp:Label ID="LblFooterExpenseTotal" runat="server" class="form-label alignFooterTextRight"></asp:Label>
-                                </FooterTemplate>
-                            </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Comments" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
-                                <ItemTemplate>
-                                    <asp:TextBox ID="GrdTxtExpenseComments" runat="server" TextMode="SingleLine" EnableViewState="true"
-                                        class="form-control form-control-sm" TabIndex="6">
-                                    </asp:TextBox>
-                                </ItemTemplate>
-                            </asp:TemplateField>
-                        </Columns>
-                    </asp:GridView>
+
+                <div class="section-box shadow">
+                    <div class="table-responsive">
+                        <asp:GridView ID="GrdExpenses" runat="server" AutoGenerateColumns="false" EnableViewState="true" ShowHeaderWhenEmpty="true"
+                            ShowFooter="true" OnRowDataBound="GrdExpenses_RowDataBound" Width="100%" CssClass="table table-striped table-bordered table-hover">
+                            <Columns>
+                                <asp:TemplateField HeaderText="" HeaderStyle-CssClass="bg-primary text-white" ItemStyle-HorizontalAlign="Center" ItemStyle-VerticalAlign="Middle">
+                                    <ItemTemplate>
+                                        <div class="form-check">
+                                            <input id="GrdCheckBoxSelect" runat="server" class="form-check-input" type="checkbox" value="" tabindex="1">
+                                        </div>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Expense Name" HeaderStyle-CssClass="bg-primary text-white">
+                                    <ItemTemplate>
+                                        <asp:DropDownList ID="GrdDdlExpenseCategory" runat="server" AutoPostBack="false" EnableViewState="true"
+                                            class="form-select form-select-sm" TabIndex="2">
+                                        </asp:DropDownList>
+                                    </ItemTemplate>
+                                    <FooterTemplate>
+                                        <asp:Button ID="btnExpenseAddRow" runat="server" Text="Add Row" OnClick="btnExpenseAddRow_Click" class="btn btn-info btn-sm btn-add-row" />
+                                        <asp:Button ID="btnExpenseDeleteRow" runat="server" Text="Delete Row" OnClick="btnExpenseDeleteRow_Click" class="btn btn-info btn-sm btn-delete-row" />
+                                    </FooterTemplate>
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Description" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
+                                    <ItemTemplate>
+                                        <asp:TextBox ID="GrdTxtExpenseDescription" runat="server" TextMode="SingleLine" EnableViewState="true"
+                                            class="form-control form-control-sm" TabIndex="3">
+                                        </asp:TextBox>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Payment Mode" HeaderStyle-CssClass="bg-primary text-white">
+                                    <ItemTemplate>
+                                        <asp:DropDownList ID="GrdDdlExpensePaymentMode" runat="server" AutoPostBack="false" EnableViewState="true" class="form-select form-select-sm" TabIndex="4">
+                                        </asp:DropDownList>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Amount" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
+                                    <ItemTemplate>
+                                        <asp:TextBox ID="GrdTxtExpenseAmount" runat="server" TextMode="Number" EnableViewState="true"
+                                            min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
+                                            class="form-control form-control-sm alignRight exp-amt" TabIndex="5">
+                                        </asp:TextBox>
+                                    </ItemTemplate>
+                                    <FooterTemplate>
+                                        <asp:Label ID="lblTotalExpenseAmt" runat="server" class="form-label alignFooterTextRight"></asp:Label>
+                                    </FooterTemplate>
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Comments" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
+                                    <ItemTemplate>
+                                        <asp:TextBox ID="GrdTxtExpenseComments" runat="server" TextMode="SingleLine" EnableViewState="true"
+                                            class="form-control form-control-sm" TabIndex="6">
+                                        </asp:TextBox>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+                            </Columns>
+                            <FooterStyle CssClass="removeGridFooterBorder" />
+                        </asp:GridView>
+                    </div>
                 </div>
+
                 <hr />
-            </div>
-        </div>
 
-        <div class="text-center">
-            <div class="row p-2">
-                <div class="col-12">
-                    <asp:Button ID="BtnSave" runat="server" Text="Save" OnClick="BtnSave_Click" class="btn btn-primary btn-sm" />
-                    <asp:Button ID="BtnModify" runat="server" Text="Update" OnClick="BtnModify_Click" class="btn btn-primary btn-sm" />
-                    <asp:Button ID="BtnDelete" runat="server" Text="Delete" OnClientClick="showDeleteConfirmMessage(); return false;" OnClick="BtnDelete_Click" class="btn btn-danger btn-sm" />
-                    <asp:Button ID="BtnReset" runat="server" Text="Reset" OnClick="BtnReset_Click" class="btn btn-secondary btn-sm" />
+                <div class="row g-3 mb-3 align-items-stretch">
+                    <div class="col-lg-5 col-md-12">
+                        <div class="section-box h-100 mb-0 shadow">
+                            <asp:GridView ID="GrdPaymentMode" runat="server" AutoGenerateColumns="false" EnableViewState="true" ShowHeaderWhenEmpty="true"
+                                ShowFooter="true" OnRowDataBound="GrdPaymentMode_RowDataBound" Width="100%" CssClass="table table-striped table-bordered table-hover w-100 mb-0">
+                                <Columns>
+                                    <asp:TemplateField HeaderText="" HeaderStyle-CssClass="bg-primary text-white" ItemStyle-HorizontalAlign="Center" ItemStyle-VerticalAlign="Middle">
+                                        <ItemTemplate>
+                                            <div class="form-check">
+                                                <input id="GrdCheckBoxSelect" runat="server" class="form-check-input" type="checkbox" value="">
+                                            </div>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField HeaderText="Payment Mode" HeaderStyle-CssClass="bg-primary text-white">
+                                        <ItemTemplate>
+                                            <asp:DropDownList ID="GrdDdlPaymentMode" runat="server" AutoPostBack="false" EnableViewState="true"
+                                                class="form-select form-select-sm pay-mode" TabIndex="1" onchange="if (!checkDuplicateProduct('GrdPaymentMode',this)) return false;">
+                                            </asp:DropDownList>
+                                        </ItemTemplate>
+                                        <FooterTemplate>
+                                            <asp:Button ID="btnPaymentAddRow" runat="server" Text="Add Row" OnClick="btnPaymentAddRow_Click" class="btn btn-info btn-sm btn-add-row" />
+                                            <asp:Button ID="btnPaymentDeleteRow" runat="server" Text="Delete Row" OnClick="btnPaymentDeleteRow_Click" class="btn btn-info btn-sm btn-delete-row" />
+                                        </FooterTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField HeaderText="Amount" HeaderStyle-CssClass="bg-primary text-white" FooterStyle-HorizontalAlign="Right">
+                                        <ItemTemplate>
+                                            <asp:TextBox ID="GrdTxtAmount" runat="server" TextMode="Number" EnableViewState="true"
+                                                min="0" oninput="validity.valid||(value='');" onkeydown="return event.key !== '-';"
+                                                class="form-control form-control-sm alignRight pay-amt" TabIndex="2">
+                                            </asp:TextBox>
+                                        </ItemTemplate>
+                                        <FooterTemplate>
+                                            <asp:Label ID="lblTotalPaymentAmt" runat="server" class="form-label alignFooterTextRight"></asp:Label>
+                                        </FooterTemplate>
+                                    </asp:TemplateField>
+                                </Columns>
+                                <FooterStyle CssClass="removeGridFooterBorder" />
+                            </asp:GridView>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4 col-md-6">
+                        <div class="h-100 mb-0">
+                            <asp:Label ID="LblRemarks" runat="server" Text="Remarks:" class="form-label"></asp:Label>
+                            <asp:TextBox ID="TxtRemarks" runat="server" TextMode="MultiLine" EnableViewState="true" TabIndex="10"
+                                class="form-control form-control-sm" Columns="20" Rows="5">
+                            </asp:TextBox>
+
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+                        <div class="h-100 mb-0">
+                            <ul class="list-group summary-list">
+                                <li class="list-group-item">
+                                    <span class="summary-label">Total Amount:</span>
+                                    <span class="summary-amount text-primary">
+                                        <asp:Label ID="LblSummaryTotalAmount" runat="server" CssClass="mb-0"></asp:Label>
+                                    </span>
+                                </li>
+                                <li class="list-group-item">
+                                    <span class="summary-label">Online Amount:</span>
+                                    <span class="summary-amount text-info">
+                                        <asp:Label ID="LblSummaryOnlineAmount" runat="server" CssClass="mb-0"></asp:Label>
+                                    </span>
+                                </li>
+                                <li class="list-group-item">
+                                    <span class="summary-label">Expense Amount:</span>
+                                    <span class="summary-amount text-warning">
+                                        <asp:Label ID="LblSummaryExpenseAmount" runat="server" CssClass="mb-0"></asp:Label>
+                                    </span>
+                                </li>
+                                <li class="list-group-item">
+                                    <span class="summary-label">Final Amount:</span>
+                                    <span class="summary-amount text-success">
+                                        <asp:Label ID="LblSummaryFinalAmount" runat="server" CssClass="mb-0"></asp:Label>
+                                    </span>
+                                </li>
+                                <li class="list-group-item">
+                                    <span class="summary-label">Shortage Amount:</span>
+                                    <span class="summary-amount text-danger">
+                                        <asp:Label ID="LblSummaryShortageAmount" runat="server" CssClass="mb-0"></asp:Label>
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
 
-        <div class="modal fade" id="mandatoryMessageModal" tabindex="-1" aria-labelledby="mandatoryMessageModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title text-danger" id="mandatoryMessageModalLabel">Please fill the mandatory field!</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p id="mandatoryMessageContent">This is a mandatory message.</p>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+                <hr />
+
+                <div></div>
+
+                <div class="text-center">
+                    <div class="row p-2">
+                        <div class="col-12">
+                            <asp:Button ID="BtnSave" runat="server" Text="Save" OnClick="BtnSave_Click" class="btn btn-primary btn-sm" />
+                            <asp:Button ID="BtnModify" runat="server" Text="Update" OnClick="BtnModify_Click" class="btn btn-primary btn-sm" />
+                            <asp:Button ID="BtnDelete" runat="server" Text="Delete" OnClientClick="showDeleteConfirmMessage(); return false;" OnClick="BtnDelete_Click" class="btn btn-danger btn-sm" />
+                            <asp:Button ID="BtnReset" runat="server" Text="Reset" OnClick="BtnReset_Click" class="btn btn-secondary btn-sm" />
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <div class="modal fade" id="errorMessageModal" tabindex="-1" aria-labelledby="mandatoryMessageModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title text-danger" id="errorMessageModalLabel">Error!</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p id="errorMessageContent">This is a error message.</p>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="modal fade" id="successMessageModal" tabindex="-1" aria-labelledby="successMessageModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title text-success" id="successMessageModalLabel">Success!</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p id="successMessageContent">Saved successfully!</p>
-                    </div>
-                    <div class="modal-footer">
-                        <button id="btnAlert" type="button" class="btn btn-success" data-bs-dismiss="modal">OK</button>
+                <div class="modal fade" id="mandatoryMessageModal" tabindex="-1" aria-labelledby="mandatoryMessageModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title text-danger" id="mandatoryMessageModalLabel">Please fill the mandatory field!</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p id="mandatoryMessageContent">This is a mandatory message.</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title text-danger" id="confirmDeleteModalLabel">Confirm Delete</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p>Are you sure you want to delete this record?</p>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button id="btnConfirmDelete" type="button" class="btn btn-danger">Delete</button>
+                <div class="modal fade" id="errorMessageModal" tabindex="-1" aria-labelledby="mandatoryMessageModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title text-danger" id="errorMessageModalLabel">Error!</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p id="errorMessageContent">This is a error message.</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <div>
-            <asp:HiddenField ID="HFieldTransactionType" runat="server" />
-        </div>
-        <script>
-            function showMandatoryMessage(message) {
-                // Set the message content dynamically
-                document.getElementById('mandatoryMessageContent').innerText = message;
-                // Show the modal
-                var modal = new bootstrap.Modal(document.getElementById('mandatoryMessageModal'));
-                modal.show();
-            }
+                <div class="modal fade" id="successMessageModal" tabindex="-1" aria-labelledby="successMessageModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title text-success" id="successMessageModalLabel">Success!</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p id="successMessageContent">Saved successfully!</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="btnAlert" type="button" class="btn btn-success" data-bs-dismiss="modal">OK</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-            function showErrorMessage(message) {
-                // Set the message content dynamically
-                document.getElementById('errorMessageContent').innerText = message;
-                // Show the modal
-                var modal = new bootstrap.Modal(document.getElementById('errorMessageModal'));
-                modal.show();
-            }
+                <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title text-danger" id="confirmDeleteModalLabel">Confirm Delete</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>Are you sure you want to delete this record?</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <button id="btnConfirmDelete" type="button" class="btn btn-danger">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-            function showSuccessMessage(message, alertType) {
-                // Set the message content dynamically
-                document.getElementById('successMessageContent').innerText = message;
-                if (alertType == "Error") {
-                    document.getElementById('successMessageModalLabel').innerText = alertType;
-                    document.getElementById('successMessageModalLabel').className = "modal-title text-danger";
-                    document.getElementById('btnAlert').className = "btn btn-danger";
-                }
-                // Show the modal
-                var modal = new bootstrap.Modal(document.getElementById('successMessageModal'));
-                modal.show();
-            }
+                <div>
+                    <asp:HiddenField ID="HFieldTransactionType" runat="server" />
+                </div>
 
-            function showDeleteConfirmMessage() {
-                // Show the delete confirmation modal
-                var modal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
-                modal.show();
-            }
+                <script type="text/javascript">
+                    function showMandatoryMessage(message) {
+                        document.getElementById('mandatoryMessageContent').innerText = message;
+                        var modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('mandatoryMessageModal'));
+                        modal.show();
+                    }
 
-            document.addEventListener('DOMContentLoaded', function () {
-                document.getElementById('btnConfirmDelete').addEventListener('click', function () {
-                    __doPostBack('<%= BtnDelete.UniqueID %>', '');
-                });
-            });
+                    function showErrorMessage(message) {
+                        document.getElementById('errorMessageContent').innerText = message;
+                        var modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('errorMessageModal'));
+                        modal.show();
+                    }
 
-            // Trigger Reset button click when OK button in successMessageModal is clicked
-            document.getElementById('btnAlert').addEventListener('click', function () {
-                document.getElementById('<%= BtnReset.ClientID %>').click();
-            });
+                    function showSuccessMessage(message, alertType) {
+                        document.getElementById('successMessageContent').innerText = message;
+                        var titleEl = document.getElementById('successMessageModalLabel');
+                        var btnEl = document.getElementById('btnAlert');
 
-        </script>
-    </main>
-    <%--</ContentTemplate>
-    </asp:UpdatePanel>--%>
+                        if (alertType === "Error") {
+                            titleEl.innerText = alertType;
+                            titleEl.className = "modal-title text-danger";
+                            btnEl.className = "btn btn-danger";
+                        } else {
+                            titleEl.innerText = "Success!";
+                            titleEl.className = "modal-title text-success";
+                            btnEl.className = "btn btn-success";
+                        }
+
+                        var modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('successMessageModal'));
+                        modal.show();
+                    }
+
+                    function showDeleteConfirmMessage() {
+                        var modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('confirmDeleteModal'));
+                        modal.show();
+                    }
+
+                    // Delegated click handlers (survive UpdatePanel partial postbacks)
+                    $(document).on('click', '#btnConfirmDelete', function () {
+                        var modalEl = document.getElementById('confirmDeleteModal');
+                        var modal = bootstrap.Modal.getInstance(modalEl);
+                        if (modal) modal.hide();
+                        __doPostBack('<%= BtnDelete.UniqueID %>', '');
+                    });
+
+                    $(document).on('click', '#btnAlert', function () {
+                        // Only trigger Reset if it was a Success alert (not an Error alert)
+                        if (!$(this).hasClass('btn-danger')) {
+                            var modalEl = document.getElementById('successMessageModal');
+                            var modal = bootstrap.Modal.getInstance(modalEl);
+                            if (modal) modal.hide();
+
+                            // Clean up any leftover modal backdrop before postback
+                            $('.modal-backdrop').remove();
+                            $('body').removeClass('modal-open').css('overflow', '');
+
+                            document.getElementById('<%= BtnReset.ClientID %>').click();
+                        }
+                    });
+                </script>
+
+                <script type="text/javascript">
+                    $(document).ready(function () {
+
+                        // Helper function to safely parse numbers
+                        function parseNum(val) {
+                            let num = parseFloat(val);
+                            return isNaN(num) ? 0 : num;
+                        }
+
+                        // Main calculation function
+                        function calculateAll() {
+                            debugger;
+                            let totalDeliveryQty = 0;
+                            let totalOnlineQty = 0;
+                            let totalDeliveryAmt = 0;
+                            let calculatedOnlineAmt = 0;
+
+                            // 1. Delivery Information Grid Calculations
+                            $('[id$=GrdDeliveryInfo] tr:has(.del-qty)').each(function () {
+                                let qty = parseNum($(this).find('.del-qty').val());
+                                let onlineQty = parseNum($(this).find('.del-online').val());
+                                let price = parseNum($(this).find('.del-price').val());
+
+                                // Row Total Amount = Quantity * Price
+                                let rowTotal = qty * price;
+                                $(this).find('.del-total').val(rowTotal.toFixed(2));
+
+                                // Calculate Online Amount for this row (Online Qty * Price)
+                                calculatedOnlineAmt += (onlineQty * price);
+
+                                // Accumulate running totals
+                                totalDeliveryQty += qty;
+                                totalOnlineQty += onlineQty;
+                                totalDeliveryAmt += rowTotal;
+                            });
+
+                            // Update Delivery Footer Totals
+                            $('[id$=lblTotalDeliveryQty]').text(totalDeliveryQty);
+                            $('[id$=lblTotalOnlineQty]').text(totalOnlineQty);
+                            $('[id$=lblTotalDeliveryAmt]').text(totalDeliveryAmt.toFixed(2));
+
+                            // 2. Payment Grid Running Total
+                            let totalPaymentAmt = 0;
+                            let nonOnlinePaymentAmt = 0;
+
+                            $('[id$="GrdPaymentMode"] tr:has(.pay-amt)').each(function (index) {
+                                if (index === 0) {
+                                    // Freeze and update the first row for Online payment
+                                    //$(this).find('.pay-mode').val('Online').prop('disabled', true);
+                                    $(this).find('.pay-amt').val(calculatedOnlineAmt.toFixed(2)); //.prop('readonly', true);
+                                    totalPaymentAmt += calculatedOnlineAmt;
+                                } else {
+                                    // Add cash/other payments for Shortage calculation
+                                    let payAmt = parseNum($(this).find('.pay-amt').val());
+                                    totalPaymentAmt += payAmt;
+                                    nonOnlinePaymentAmt += payAmt;
+                                }
+                            });
+
+                            $('[id$=lblTotalPaymentAmt]').text(totalPaymentAmt.toFixed(2));
+
+                            // 3. Expense Details Grid Running Total
+                            let totalExpenseAmt = 0;
+                            $('[id$=GrdExpenses] tr:has(.exp-amt)').each(function () {
+                                let expAmt = parseNum($(this).find('.exp-amt').val());
+                                totalExpenseAmt += expAmt;
+                            });
+
+                            $('[id$=lblTotalExpenseAmt]').text(totalExpenseAmt.toFixed(2));
+
+                            // 4. Overall Summary Calculations
+                            // Formula: Total Amount - Online Amount - Expense Amount = Final Amount
+                            let finalAmount = totalDeliveryAmt - calculatedOnlineAmt - totalExpenseAmt;
+
+                            // 5. Shortage Amount Calculation
+                            // Compares physical/other payments collected against the expected Final Amount
+                            let shortageAmount = nonOnlinePaymentAmt - finalAmount;
+
+                            // Update Summary Badges/Inputs
+                            $('[id$=LblSummaryTotalAmount]').text(totalDeliveryAmt.toFixed(2));
+                            $('[id$=LblSummaryOnlineAmount]').text(calculatedOnlineAmt.toFixed(2));
+                            $('[id$=LblSummaryExpenseAmount]').text(totalExpenseAmt.toFixed(2));
+                            $('[id$=LblSummaryFinalAmount]').text(finalAmount.toFixed(2));
+                            $('[id$=LblSummaryShortageAmount]').text(shortageAmount.toFixed(2));
+                        }
+
+                        // Trigger calculation on any input change across all 3 grids
+                        $(document).on('input change', '.del-qty, .del-online, .del-price, .pay-amt, .exp-amt', function () {
+                            calculateAll();
+                        });
+
+                        // Optional: Re-trigger calculation when rows are added or deleted
+                        $(document).on('click', '.btn-add-row, .btn-delete-row', function () {
+                            setTimeout(calculateAll, 50);
+                        });
+
+                        // Run once on page load to initialize values
+                        calculateAll();
+
+                        // Re-run automatically after every ASP.NET UpdatePanel partial postback
+                        if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
+                            Sys.WebForms.PageRequestManager.getInstance().add_endRequest(function () {
+                                calculateAll();
+                            });
+                        }
+                    });
+
+                    function checkDuplicateProduct(gridViewId, ddl) {
+                        var selectedValue = ddl.value;
+
+                        // Ignore empty/default placeholder selection
+                        if (selectedValue === "" || selectedValue === "0") {
+                            return true;
+                        }
+
+                        // Get the parent GridView table
+                        var grid;
+
+                        if (gridViewId == "GrdDeliveryInfo") {
+                            grid = document.getElementById('<%= GrdDeliveryInfo.ClientID %>');
+                        } else if (gridViewId == "GrdPaymentMode") {
+                            grid = document.getElementById('<%= GrdPaymentMode.ClientID %>');
+                        } else if (gridViewId == "GrdExpenses") {
+                            grid = document.getElementById('<%= GrdExpenses.ClientID %>');
+                        }
+
+                        if (!grid) return true;
+
+                        // Find all product dropdowns inside the GridView
+                        var dropdowns;
+                        var duplicateCount = 0;
+
+                        if (gridViewId == "GrdDeliveryInfo") {
+                            dropdowns = grid.querySelectorAll("select[id*='GrdDdlProduct']");
+                        } else if (gridViewId == "GrdPaymentMode") {
+                            dropdowns = grid.querySelectorAll("select[id*='GrdDdlPaymentMode']");
+                        } else if (gridViewId == "GrdExpenses") {
+                            dropdowns = grid.querySelectorAll("select[id*='GrdDdlExpenseCategory']");
+                        }
+
+                        for (var i = 0; i < dropdowns.length; i++) {
+                            if (dropdowns[i].value === selectedValue) {
+                                duplicateCount++;
+                            }
+                        }
+
+                        if (duplicateCount > 1) {
+                            var productText = ddl.options[ddl.selectedIndex].text;
+                            //alert("Duplicate entry: '" + productText + "' is already selected in another row.");
+                            showErrorMessage("Duplicate Entry: '" + productText + "' is already selected in another row.");
+
+                            // Reset the newly changed dropdown back to default
+                            ddl.value = ""; // Change to "0" if your default item value is "0"
+                            ddl.focus();
+                            return false;
+                        }
+
+                        return true;
+                    }
+                </script>
+            </main>
+        </ContentTemplate>
+    </asp:UpdatePanel>
 </asp:Content>

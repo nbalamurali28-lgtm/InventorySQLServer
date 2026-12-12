@@ -25,21 +25,21 @@
 
     <!-- Fallback script to check if jQuery and Bootstrap are loaded -->
     <script>
-if (typeof jQuery === 'undefined') {
-    console.error('jQuery is not loaded. Please check the script reference.');
-}
-if (typeof bootstrap === 'undefined') {
-    console.error('Bootstrap is not loaded. Please check the script reference.');
-}
-</script>
+        if (typeof jQuery === 'undefined') {
+            console.error('jQuery is not loaded. Please check the script reference.');
+        }
+        if (typeof bootstrap === 'undefined') {
+            console.error('Bootstrap is not loaded. Please check the script reference.');
+        }
+    </script>
 
     <script type="text/javascript">
-function preventBack() {
-    window.history.forward();
-}
-setTimeout("preventBack()", 0);
-window.onunload = function () { null };
-</script>
+        function preventBack() {
+            window.history.forward();
+        }
+        setTimeout("preventBack()", 0);
+        window.onunload = function () { null };
+    </script>
 
     <style>
         /* Chrome, Safari, Edge, Opera */
