@@ -60,6 +60,14 @@ namespace InventoryManagement
         protected global::System.Web.UI.HtmlControls.HtmlAnchor menuExpenseTransactions;
 
         /// <summary>
+        /// menuCreditSettlements control.
+        /// </summary>
+        /// <remarks>
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor menuCreditSettlements;
+
+        /// <summary>
         /// menuReports control.
         /// </summary>
         /// <remarks>

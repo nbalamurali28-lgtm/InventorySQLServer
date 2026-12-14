@@ -95,6 +95,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="AreaMaster.aspx" />
+    <Content Include="CreditSettlements.aspx" />
     <Content Include="CustomerMaster.aspx" />
     <Content Include="Content\bootstrap-grid.css" />
     <Content Include="Content\bootstrap-grid.min.css" />
@@ -207,6 +208,13 @@
     </Compile>
     <Compile Include="AreaMaster.aspx.designer.cs">
       <DependentUpon>AreaMaster.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="CreditSettlements.aspx.cs">
+      <DependentUpon>CreditSettlements.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="CreditSettlements.aspx.designer.cs">
+      <DependentUpon>CreditSettlements.aspx</DependentUpon>
     </Compile>
     <Compile Include="CustomerMaster.aspx.cs">
       <DependentUpon>CustomerMaster.aspx</DependentUpon>

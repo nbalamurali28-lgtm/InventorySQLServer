@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Data;
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -75,6 +76,124 @@ namespace InventoryManagement.IL
             return ds;
         }
 
+        public DataTable GetOutstandingCreditPayments(string employeeId)
+        {
+            try
+            {
+                sqlQueryBuilder = new StringBuilder();
+                sqlQueryBuilder.Append("SELECT CP.CreditPayment_Id, CP.Delivery_ID, CP.Payment_ID, CP.CreditPayment_Date, ");
+                sqlQueryBuilder.Append("(SELECT MAX(ISNULL(CP2.Amount, 0)) FROM CreditPayment AS CP2 ");
+                sqlQueryBuilder.Append("WHERE CP2.Delivery_ID = CP.Delivery_ID AND CP2.Payment_ID = CP.Payment_ID) AS Total_Amount, ");
+                sqlQueryBuilder.Append("ISNULL(CP.Amount_Received, 0) AS Total_Amount_Settled, ");
+                sqlQueryBuilder.Append("CP.SettlementPaymentMode, CP.Date_Settled, ");
+                sqlQueryBuilder.Append("(SELECT MAX(ISNULL(CP2.Amount, 0)) FROM CreditPayment AS CP2 ");
+                sqlQueryBuilder.Append("WHERE CP2.Delivery_ID = CP.Delivery_ID AND CP2.Payment_ID = CP.Payment_ID) - ");
+                sqlQueryBuilder.Append("ISNULL((SELECT SUM(ISNULL(CP2.Amount_Received, 0)) FROM CreditPayment AS CP2 ");
+                sqlQueryBuilder.Append("WHERE CP2.Delivery_ID = CP.Delivery_ID AND CP2.Payment_ID = CP.Payment_ID ");
+                sqlQueryBuilder.Append("AND CP2.CreditPayment_Id < CP.CreditPayment_Id), 0) AS amount_due, ");
+                sqlQueryBuilder.Append("(SELECT MAX(ISNULL(CP2.Amount, 0)) - SUM(ISNULL(CP2.Amount_Received, 0)) ");
+                sqlQueryBuilder.Append("FROM CreditPayment AS CP2 WHERE CP2.Delivery_ID = CP.Delivery_ID AND CP2.Payment_ID = CP.Payment_ID) AS pair_amount_due ");
+                sqlQueryBuilder.Append("FROM CreditPayment AS CP ");
+                sqlQueryBuilder.Append("INNER JOIN delivery_inf AS DI ON DI.Delivery_ID = CP.Delivery_ID ");
+                sqlQueryBuilder.Append("WHERE DI.EmployeeID = @EmployeeId ");
+                sqlQueryBuilder.Append("AND EXISTS (SELECT 1 FROM CreditPayment AS CP2 ");
+                sqlQueryBuilder.Append("WHERE CP2.Delivery_ID = CP.Delivery_ID AND CP2.Payment_ID = CP.Payment_ID ");
+                sqlQueryBuilder.Append("GROUP BY CP2.Delivery_ID, CP2.Payment_ID ");
+                sqlQueryBuilder.Append("HAVING MAX(ISNULL(CP2.Amount, 0)) <> SUM(ISNULL(CP2.Amount_Received, 0))) ");
+                sqlQueryBuilder.Append("ORDER BY CP.CreditPayment_Id;");
+
+                objMySqlCommand = new SqlCommand(sqlQueryBuilder.ToString());
+                objMySqlCommand.Parameters.Add("@EmployeeId", SqlDbType.Int).Value = Convert.ToInt32(employeeId);
+                return objUtilitiy.GetDataTable(objMySqlCommand);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        public int UpdateCreditPaymentsReceived(ArrayList settlements)
+        {
+            if (settlements == null || settlements.Count == 0)
+            {
+                return 0;
+            }
+
+            int rowsAffected = 0;
+            try
+            {
+                objUtilitiy.BeginTransaction();
+                foreach (CreditSettlementPayment settlement in settlements)
+                {
+                    sqlQueryBuilder = new StringBuilder();
+                    sqlQueryBuilder.Append("INSERT INTO CreditPayment ");
+                    sqlQueryBuilder.Append("(CreditPayment_Date, Delivery_ID, Payment_ID, Amount, Amount_Received, ");
+                    sqlQueryBuilder.Append("SettlementPaymentMode, Amount_Settled, Date_Settled) ");
+                    sqlQueryBuilder.Append("SELECT @CreditPaymentDate, @DeliveryId, @PaymentId, 0, @AmountReceived, ");
+                    sqlQueryBuilder.Append("@SettlementPaymentMode, ");
+                    sqlQueryBuilder.Append("CASE WHEN (SELECT SUM(ISNULL(CP.Amount_Received, 0)) FROM CreditPayment AS CP ");
+                    sqlQueryBuilder.Append("WHERE CP.Delivery_ID = @DeliveryId AND CP.Payment_ID = @PaymentId) + @AmountReceived >= ");
+                    sqlQueryBuilder.Append("(SELECT MAX(ISNULL(CP.Amount, 0)) FROM CreditPayment AS CP ");
+                    sqlQueryBuilder.Append("WHERE CP.Delivery_ID = @DeliveryId AND CP.Payment_ID = @PaymentId) THEN 'Y' ELSE 'N' END, ");
+                    sqlQueryBuilder.Append("@SettlementDate ");
+                    sqlQueryBuilder.Append("WHERE @AmountReceived <= (SELECT MAX(ISNULL(CP.Amount, 0)) - SUM(ISNULL(CP.Amount_Received, 0)) ");
+                    sqlQueryBuilder.Append("FROM CreditPayment AS CP WHERE CP.Delivery_ID = @DeliveryId AND CP.Payment_ID = @PaymentId);");
+
+                    objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
+                    objUtilitiy.sqlCommand.Parameters.Add("@CreditPaymentDate", SqlDbType.Date).Value = settlement.CreditPaymentDate.Date;
+                    objUtilitiy.sqlCommand.Parameters.Add("@DeliveryId", SqlDbType.Int).Value = settlement.DeliveryId;
+                    objUtilitiy.sqlCommand.Parameters.Add("@PaymentId", SqlDbType.Int).Value = settlement.PaymentId;
+                    objUtilitiy.sqlCommand.Parameters.Add("@AmountReceived", SqlDbType.Decimal).Value = settlement.AmountReceived;
+                    objUtilitiy.sqlCommand.Parameters.Add("@SettlementPaymentMode", SqlDbType.VarChar, 30).Value = settlement.PaymentMode;
+                    objUtilitiy.sqlCommand.Parameters.Add("@SettlementDate", SqlDbType.DateTime2).Value = settlement.SettlementDate;
+
+                    int insertedRows = objUtilitiy.ExecuteNonQueryTransaction();
+                    if (insertedRows != 1)
+                    {
+                        throw new InvalidOperationException("The credit balance changed or no longer has the entered amount outstanding.");
+                    }
+
+                    sqlQueryBuilder = new StringBuilder();
+                    sqlQueryBuilder.Append("UPDATE CreditPayment SET Amount_Settled = CASE WHEN ");
+                    sqlQueryBuilder.Append("(SELECT SUM(ISNULL(CP.Amount_Received, 0)) FROM CreditPayment AS CP ");
+                    sqlQueryBuilder.Append("WHERE CP.Delivery_ID = CreditPayment.Delivery_ID AND CP.Payment_ID = CreditPayment.Payment_ID) >= ");
+                    sqlQueryBuilder.Append("(SELECT MAX(ISNULL(CP.Amount, 0)) FROM CreditPayment AS CP ");
+                    sqlQueryBuilder.Append("WHERE CP.Delivery_ID = CreditPayment.Delivery_ID AND CP.Payment_ID = CreditPayment.Payment_ID) ");
+                    sqlQueryBuilder.Append("THEN 'Y' ELSE 'N' END WHERE Delivery_ID = @DeliveryId AND Payment_ID = @PaymentId;");
+                    objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
+                    objUtilitiy.sqlCommand.Parameters.Add("@DeliveryId", SqlDbType.Int).Value = settlement.DeliveryId;
+                    objUtilitiy.sqlCommand.Parameters.Add("@PaymentId", SqlDbType.Int).Value = settlement.PaymentId;
+                    objUtilitiy.ExecuteNonQueryTransaction();
+
+                    sqlQueryBuilder = new StringBuilder();
+                    sqlQueryBuilder.Append("UPDATE delivery_item_payment SET Amount_Settled = CASE WHEN ");
+                    sqlQueryBuilder.Append("(SELECT SUM(ISNULL(CP.Amount_Received, 0)) FROM CreditPayment AS CP ");
+                    sqlQueryBuilder.Append("WHERE CP.Delivery_ID = delivery_item_payment.Delivery_ID ");
+                    sqlQueryBuilder.Append("AND CP.Payment_ID = delivery_item_payment.Payment_ID) >= ");
+                    sqlQueryBuilder.Append("(SELECT MAX(ISNULL(CP.Amount, 0)) FROM CreditPayment AS CP ");
+                    sqlQueryBuilder.Append("WHERE CP.Delivery_ID = delivery_item_payment.Delivery_ID ");
+                    sqlQueryBuilder.Append("AND CP.Payment_ID = delivery_item_payment.Payment_ID) ");
+                    sqlQueryBuilder.Append("THEN 'Y' ELSE 'N' END ");
+                    sqlQueryBuilder.Append("WHERE Delivery_ID = @DeliveryId AND Payment_ID = @PaymentId;");
+                    objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
+                    objUtilitiy.sqlCommand.Parameters.Add("@DeliveryId", SqlDbType.Int).Value = settlement.DeliveryId;
+                    objUtilitiy.sqlCommand.Parameters.Add("@PaymentId", SqlDbType.Int).Value = settlement.PaymentId;
+                    objUtilitiy.ExecuteNonQueryTransaction();
+
+                    rowsAffected += insertedRows;
+                }
+
+                objUtilitiy.CommitTransaction();
+            }
+            catch (Exception)
+            {
+                objUtilitiy.RollbackTransaction();
+                throw;
+            }
+
+            return rowsAffected;
+        }
+
         public DataTable GetDeliveryInfoPaymentsReport(string FromDate, string ToDate)
         {
             DataTable dt;
@@ -127,16 +246,6 @@ namespace InventoryManagement.IL
             {
                 int Delivery_ID = 0;
 
-                sqlQueryBuilder = new StringBuilder();
-                sqlQueryBuilder.Append("SELECT IDENT_CURRENT('dbo.delivery_inf') + IDENT_INCR('dbo.delivery_inf') AS DELIVERY_ID;");
-                objMySqlCommand = new SqlCommand(sqlQueryBuilder.ToString());
-
-                DataTable dt = objUtilitiy.GetDataTable(objMySqlCommand);
-                if (dt != null && dt.Rows.Count > 0)
-                    Delivery_ID = Convert.ToInt32(dt.Rows[0]["DELIVERY_ID"]);
-                else
-                    Delivery_ID = 1; // Start from 1 if there are no records
-
                 objUtilitiy.BeginTransaction();
 
                 for (int i = 0; i < arrListDeliveryInfo.Count; i++)
@@ -146,11 +255,10 @@ namespace InventoryManagement.IL
                     // Master Table Query
                     sqlQueryBuilder = new StringBuilder();
                     sqlQueryBuilder.Append("INSERT INTO delivery_inf (DeliveryDate, EmployeeID, Total_Amount, ");
-                    sqlQueryBuilder.Append("Total_Quantity, Remarks, CreatedBy, created_at) VALUES (@DeliveryDate, ");
+                    sqlQueryBuilder.Append("Total_Quantity, Remarks, CreatedBy, created_at) OUTPUT INSERTED.Delivery_ID VALUES (@DeliveryDate, ");
                     sqlQueryBuilder.Append("@EmployeeID, @Total_Amount, @Total_Quantity, @Remarks, @CreatedBy, @created_at);");
 
                     objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
-                    //objUtilitiy.sqlCommand.Parameters.AddWithValue("@Delivery_ID", Delivery_ID);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@DeliveryDate", objDeliveryMaster.DeliveryDate);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@EmployeeID", objDeliveryMaster.EmployeeID);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@Total_Amount", objDeliveryMaster.TotalAmount);
@@ -158,7 +266,8 @@ namespace InventoryManagement.IL
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@Remarks", objDeliveryMaster.Remarks);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@CreatedBy", objDeliveryMaster.CreatedBy);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@created_at", objDeliveryMaster.created_at);
-                    rowsAffected += objUtilitiy.ExecuteNonQueryTransaction();
+                    Delivery_ID = Convert.ToInt32(objUtilitiy.ExecuteScalarTransaction());
+                    rowsAffected++;
                 }
 
                 // Detail Table Query
@@ -184,24 +293,10 @@ namespace InventoryManagement.IL
                     rowsAffected += objUtilitiy.ExecuteNonQueryTransaction();
                 }
 
-                // Payment Table Query
-                sqlQueryBuilder = new StringBuilder();
-                sqlQueryBuilder.Append("INSERT INTO delivery_item_payment (Delivery_ID, DeliveryDate, EmployeeID, ");
-                sqlQueryBuilder.Append("PaymentMode, Amount, created_at) VALUES (@Delivery_ID, ");
-                sqlQueryBuilder.Append("@DeliveryDate, @EmployeeID, @PaymentMode, @Amount, @created_at);");
-
                 for (int i = 0; i < arrListPaymentDetail.Count; i++)
                 {
                     PaymentDetails objPaymentDetails = (PaymentDetails)arrListPaymentDetail[i];
-
-                    objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
-                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@Delivery_ID", Delivery_ID);
-                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@DeliveryDate", objPaymentDetails.DeliveryDate);
-                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@EmployeeID", objPaymentDetails.EmployeeID);
-                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@PaymentMode", objPaymentDetails.PaymentMode);
-                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@Amount", objPaymentDetails.Amount);
-                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@created_at", objPaymentDetails.created_at);
-                    rowsAffected += objUtilitiy.ExecuteNonQueryTransaction();
+                    rowsAffected += InsertPaymentDetails(objPaymentDetails, Delivery_ID);
                 }
 
                 // Expense Table Query
@@ -301,29 +396,21 @@ namespace InventoryManagement.IL
                 }
 
                 sqlQueryBuilder = new StringBuilder();
+                sqlQueryBuilder.Append("DELETE FROM CreditPayment WHERE Delivery_ID = @Delivery_ID;");
+                objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
+                objUtilitiy.sqlCommand.Parameters.AddWithValue("@Delivery_ID", Delivery_ID);
+                rowsAffected += objUtilitiy.ExecuteNonQueryTransaction();
+
+                sqlQueryBuilder = new StringBuilder();
                 sqlQueryBuilder.Append("DELETE FROM delivery_item_payment WHERE Delivery_ID = @Delivery_ID;");
                 objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
                 objUtilitiy.sqlCommand.Parameters.AddWithValue("@Delivery_ID", Delivery_ID);
                 rowsAffected += objUtilitiy.ExecuteNonQueryTransaction();
 
-                // Payment Detail Query
-                sqlQueryBuilder = new StringBuilder();
-                sqlQueryBuilder.Append("INSERT INTO delivery_item_payment (Delivery_ID, DeliveryDate, EmployeeID, ");
-                sqlQueryBuilder.Append("PaymentMode, Amount, created_at) VALUES (@Delivery_ID, ");
-                sqlQueryBuilder.Append("@DeliveryDate, @EmployeeID, @PaymentMode, @Amount, @created_at);");
-
                 for (int i = 0; i < arrListPaymentDetail.Count; i++)
                 {
                     PaymentDetails objPaymentDetails = (PaymentDetails)arrListPaymentDetail[i];
-
-                    objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
-                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@Delivery_ID", objPaymentDetails.DeliveryId);
-                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@DeliveryDate", objPaymentDetails.DeliveryDate);
-                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@EmployeeID", objPaymentDetails.EmployeeID);
-                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@PaymentMode", objPaymentDetails.PaymentMode);
-                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@Amount", objPaymentDetails.Amount);
-                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@created_at", objPaymentDetails.created_at);
-                    rowsAffected += objUtilitiy.ExecuteNonQueryTransaction();
+                    rowsAffected += InsertPaymentDetails(objPaymentDetails, Convert.ToInt32(Delivery_ID));
                 }
 
                 // Expense Table Query
@@ -366,6 +453,40 @@ namespace InventoryManagement.IL
             return rowsAffected;
         }
 
+        private int InsertPaymentDetails(PaymentDetails paymentDetails, int deliveryId)
+        {
+            sqlQueryBuilder = new StringBuilder();
+            sqlQueryBuilder.Append("INSERT INTO delivery_item_payment (Delivery_ID, DeliveryDate, EmployeeID, ");
+            sqlQueryBuilder.Append("PaymentMode, Amount, created_at) OUTPUT INSERTED.Payment_ID VALUES (@Delivery_ID, ");
+            sqlQueryBuilder.Append("@DeliveryDate, @EmployeeID, @PaymentMode, @Amount, @created_at);");
+
+            objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
+            objUtilitiy.sqlCommand.Parameters.AddWithValue("@Delivery_ID", deliveryId);
+            objUtilitiy.sqlCommand.Parameters.AddWithValue("@DeliveryDate", paymentDetails.DeliveryDate);
+            objUtilitiy.sqlCommand.Parameters.AddWithValue("@EmployeeID", paymentDetails.EmployeeID);
+            objUtilitiy.sqlCommand.Parameters.AddWithValue("@PaymentMode", paymentDetails.PaymentMode);
+            objUtilitiy.sqlCommand.Parameters.AddWithValue("@Amount", paymentDetails.Amount);
+            objUtilitiy.sqlCommand.Parameters.AddWithValue("@created_at", paymentDetails.created_at);
+            int paymentId = Convert.ToInt32(objUtilitiy.ExecuteScalarTransaction());
+            int rowsAffected = 1;
+
+            if (string.Equals(paymentDetails.PaymentMode, "CREDIT", StringComparison.OrdinalIgnoreCase))
+            {
+                sqlQueryBuilder = new StringBuilder();
+                sqlQueryBuilder.Append("INSERT INTO CreditPayment (CreditPayment_Date, Delivery_ID, Payment_ID, Amount) ");
+                sqlQueryBuilder.Append("VALUES (@CreditPayment_Date, @Delivery_ID, @Payment_ID, @Amount);");
+
+                objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
+                objUtilitiy.sqlCommand.Parameters.Add("@CreditPayment_Date", SqlDbType.Date).Value = DateTime.Parse(paymentDetails.DeliveryDate, CultureInfo.InvariantCulture).Date;
+                objUtilitiy.sqlCommand.Parameters.Add("@Delivery_ID", SqlDbType.Int).Value = deliveryId;
+                objUtilitiy.sqlCommand.Parameters.Add("@Payment_ID", SqlDbType.Int).Value = paymentId;
+                objUtilitiy.sqlCommand.Parameters.Add("@Amount", SqlDbType.Decimal).Value = decimal.Parse(paymentDetails.Amount, CultureInfo.InvariantCulture);
+                rowsAffected += objUtilitiy.ExecuteNonQueryTransaction();
+            }
+
+            return rowsAffected;
+        }
+
         public int DeleteTransaction(string Delivery_ID)
         {
             int rowsAffected = 0;
@@ -375,10 +496,11 @@ namespace InventoryManagement.IL
                 objUtilitiy.BeginTransaction();
 
                 sqlQueryBuilder = new StringBuilder();
-                sqlQueryBuilder.Append("DELETE FROM delivery_inf WHERE Delivery_ID = @Delivery_ID;");
+                sqlQueryBuilder.Append("DELETE FROM CreditPayment WHERE Delivery_ID = @Delivery_ID;");
                 sqlQueryBuilder.Append("DELETE FROM delivery_item_details WHERE Delivery_ID = @Delivery_ID;");
                 sqlQueryBuilder.Append("DELETE FROM delivery_item_payment WHERE Delivery_ID = @Delivery_ID;");
                 sqlQueryBuilder.Append("DELETE FROM expense_transaction WHERE Delivery_ID = @Delivery_ID;");
+                sqlQueryBuilder.Append("DELETE FROM delivery_inf WHERE Delivery_ID = @Delivery_ID;");
 
                 objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
                 objUtilitiy.sqlCommand.Parameters.AddWithValue("@Delivery_ID", Delivery_ID);
@@ -394,6 +516,17 @@ namespace InventoryManagement.IL
 
             return rowsAffected;
         }
+    }
+
+    public class CreditSettlementPayment
+    {
+        public int CreditPaymentId { get; set; }
+        public int DeliveryId { get; set; }
+        public int PaymentId { get; set; }
+        public DateTime CreditPaymentDate { get; set; }
+        public decimal AmountReceived { get; set; }
+        public string PaymentMode { get; set; }
+        public DateTime SettlementDate { get; set; }
     }
 
     public class DeliveryMaster

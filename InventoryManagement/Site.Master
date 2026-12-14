@@ -108,6 +108,7 @@
                                 <a id="menuDeliveryInfoAdmin" runat="server" visible="false" class="dropdown-item" href="DeliveryInformationAdmin.aspx">Delivery Information - Admin</a>
                                 <a id="menuDeliveryInfoUser" runat="server" visible="false" class="dropdown-item" href="DeliveryInformationUser.aspx">Delivery Information - User</a>
                                 <a id="menuExpenseTransactions" runat="server" visible="false" class="dropdown-item" href="ExpenseTransactions.aspx">Expense Transactions</a>
+                                <a id="menuCreditSettlements" runat="server" visible="false" class="dropdown-item" href="CreditSettlements.aspx">Credit Settlements</a>
                             </div>
                         </li>
                         <li id="menuReports" runat="server" visible="false" class="nav-item dropdown">
