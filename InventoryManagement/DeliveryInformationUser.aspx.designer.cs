@@ -195,6 +195,24 @@ namespace InventoryManagement
         protected global::System.Web.UI.WebControls.Label LblSummaryShortageAmount;
 
         /// <summary>
+        /// LblSummaryTotalCash control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label LblSummaryTotalCash;
+
+        /// <summary>
+        /// LblSummaryTotalNonCash control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label LblSummaryTotalNonCash;
+
+        /// <summary>
         /// BtnSave control.
         /// </summary>
         /// <remarks>

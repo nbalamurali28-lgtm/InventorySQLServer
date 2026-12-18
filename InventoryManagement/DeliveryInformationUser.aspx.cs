@@ -175,6 +175,12 @@ namespace InventoryManagement
                         TextBox GrdTxtAmount = (TextBox)row.FindControl("GrdTxtAmount");
                         GrdTxtAmount.Text = (GrdTxtAmount.Text == "") ? "0" : GrdTxtAmount.Text;
 
+                        if (GrdDdlPaymentMode.SelectedValue == "CREDIT")
+                        {
+                            ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", "showMandatoryMessage('Please enter the Remarks.');", true);
+                            return;
+                        }
+
                         if (GrdDdlPaymentMode.SelectedValue != "" && GrdTxtAmount.Text != "")
                         {
                             objPaymentDetails.DeliveryDate = TxtDeliveryDate.Text.Trim();
@@ -339,6 +345,12 @@ namespace InventoryManagement
                         DropDownList GrdDdlPaymentMode = (DropDownList)row.FindControl("GrdDdlPaymentMode"); // For TemplateFields
                         TextBox GrdTxtAmount = (TextBox)row.FindControl("GrdTxtAmount");
                         GrdTxtAmount.Text = (GrdTxtAmount.Text == "") ? "0" : GrdTxtAmount.Text;
+
+                        if (GrdDdlPaymentMode.SelectedValue == "CREDIT")
+                        {
+                            ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", "showMandatoryMessage('Please enter the Remarks.');", true);
+                            return;
+                        }
 
                         if (GrdDdlPaymentMode.SelectedValue != "" && GrdTxtAmount.Text != "")
                         {
@@ -628,11 +640,13 @@ namespace InventoryManagement
                         {
                             LblDeliveryId.Text = ds.Tables[0].Rows[0]["Delivery_ID"].ToString();
                             TxtRemarks.Text = ds.Tables[0].Rows[0]["Remarks"].ToString();
+                            ViewState["FreezeRecord"] = ds.Tables[0].Rows[0]["FreezeRecord"];
                         }
                         else
                         {
                             LblDeliveryId.Text = "";
                             TxtRemarks.Text = "";
+                            ViewState["FreezeRecord"] = false;
                         }
 
                         dtDeliveryInfo = ds.Tables[1];
@@ -919,6 +933,12 @@ namespace InventoryManagement
                 BtnSave.Visible = false;
                 BtnModify.Visible = true;
                 BtnDelete.Visible = true;
+
+                if (Convert.ToBoolean(ViewState["FreezeRecord"]) == true)
+                {
+                    BtnModify.Visible = false;
+                    BtnDelete.Visible = false;
+                }
             }
         }
 

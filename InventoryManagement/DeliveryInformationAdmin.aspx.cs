@@ -167,6 +167,12 @@ namespace InventoryManagement
                         TextBox GrdTxtAmount = (TextBox)row.FindControl("GrdTxtAmount");
                         GrdTxtAmount.Text = (GrdTxtAmount.Text == "") ? "0" : GrdTxtAmount.Text;
 
+                        if (GrdDdlPaymentMode.SelectedValue == "CREDIT")
+                        {
+                            ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", "showMandatoryMessage('Please enter the Remarks.');", true);
+                            return;
+                        }
+
                         if (GrdDdlPaymentMode.SelectedValue != "" && GrdTxtAmount.Text != "")
                         {
                             objPaymentDetails.DeliveryDate = TxtDeliveryDate.Text.Trim();
@@ -331,6 +337,12 @@ namespace InventoryManagement
                         DropDownList GrdDdlPaymentMode = (DropDownList)row.FindControl("GrdDdlPaymentMode"); // For TemplateFields
                         TextBox GrdTxtAmount = (TextBox)row.FindControl("GrdTxtAmount");
                         GrdTxtAmount.Text = (GrdTxtAmount.Text == "") ? "0" : GrdTxtAmount.Text;
+
+                        if (GrdDdlPaymentMode.SelectedValue == "CREDIT")
+                        {
+                            ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", "showMandatoryMessage('Please enter the Remarks.');", true);
+                            return;
+                        }
 
                         if (GrdDdlPaymentMode.SelectedValue != "" && GrdTxtAmount.Text != "")
                         {
@@ -641,11 +653,13 @@ namespace InventoryManagement
                         {
                             LblDeliveryId.Text = ds.Tables[0].Rows[0]["Delivery_ID"].ToString();
                             TxtRemarks.Text = ds.Tables[0].Rows[0]["Remarks"].ToString();
+                            ViewState["FreezeRecord"] = ds.Tables[0].Rows[0]["FreezeRecord"];
                         }
                         else
                         {
                             LblDeliveryId.Text = "";
                             TxtRemarks.Text = "";
+                            ViewState["FreezeRecord"] = false;
                         }
 
                         dtDeliveryInfo = ds.Tables[1];
@@ -702,7 +716,8 @@ namespace InventoryManagement
                         ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", "showSuccessMessage('Modified successfully.','Success');", true);
                     else if (HFieldTransactionType.Value == "Delete")
                         ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", "showSuccessMessage('Deleted successfully.','Success');", true);
-
+                    else if (HFieldTransactionType.Value == "Freeze")
+                        ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", "showSuccessMessage('Record has been freezed successfully.','Success');", true);
                     //ClientScript.RegisterStartupScript(this.GetType(), "Popup", "$('#successMessageModal').modal('show');", true);
                 }
                 else
@@ -926,12 +941,39 @@ namespace InventoryManagement
                 BtnSave.Visible = true;
                 BtnModify.Visible = false;
                 BtnDelete.Visible = false;
+                BtnFreeze.Visible = false;
             }
             else if (LblDeliveryId.Text.Trim() != "")
             {
                 BtnSave.Visible = false;
                 BtnModify.Visible = true;
                 BtnDelete.Visible = true;
+
+                if (Convert.ToString(Session["UserRoleId"]) == "ROLE_ADMIN")
+                {
+                    BtnFreeze.Visible = true;
+                }
+                else
+                {
+                    BtnFreeze.Visible = false;
+                }
+            }
+
+            if (Convert.ToString(Session["UserRoleId"]) == "ROLE_OFFICE")
+            {
+                if (TxtDeliveryDate.Text != DateTime.Now.Date.ToString("yyyy-MM-dd"))
+                {
+                    BtnSave.Visible = false;
+                    BtnModify.Visible = false;
+                    BtnDelete.Visible = false;
+                    BtnFreeze.Visible = false;
+                }
+                else if (TxtDeliveryDate.Text == DateTime.Now.Date.ToString("yyyy-MM-dd") && Convert.ToBoolean(ViewState["FreezeRecord"]) == true)
+                {
+                    BtnModify.Visible = false;
+                    BtnDelete.Visible = false;
+                    BtnFreeze.Visible = false;
+                }
             }
         }
 
@@ -1326,6 +1368,34 @@ namespace InventoryManagement
                 ViewState["dtPaymentInfo"] = null;
                 BindDeliveryGridView();
                 ShowOrHideButtons();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        protected void BtnFreeze_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // Check if Delivery Date and Employee ID have values
+                if (string.IsNullOrWhiteSpace(TxtDeliveryDate.Text))
+                {
+                    // Show error message for Delivery Date
+                    ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", "showMandatoryMessage('Please select a Delivery Date.');", true);
+                    return;
+                }
+
+                if (DdlEmployeeId.SelectedValue == "0" || string.IsNullOrWhiteSpace(DdlEmployeeId.SelectedValue))
+                {
+                    // Show error message for Employee ID
+                    ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", "showMandatoryMessage('Please select an Employee ID.');", true);
+                    return;
+                }
+
+                HFieldTransactionType.Value = "Freeze";
+                ShowResult(objDeliveryInformation.FreezeTransaction(LblDeliveryId.Text.Trim()));
             }
             catch (Exception)
             {

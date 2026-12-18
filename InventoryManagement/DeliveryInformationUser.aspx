@@ -129,7 +129,6 @@
                             </Columns>
                             <FooterStyle CssClass="removeGridFooterBorder" />
                         </asp:GridView>
-                        <%--<hr />--%>
                     </div>
                 </div>
 
@@ -199,7 +198,7 @@
 
                 <div class="row g-3 mb-3 align-items-stretch">
                     <div class="col-lg-5 col-md-12">
-                        <div class="section-box h-100 mb-0 shadow">
+                        <div class="section-box mb-0 shadow">
                             <asp:GridView ID="GrdPaymentMode" runat="server" AutoGenerateColumns="false" EnableViewState="true" ShowHeaderWhenEmpty="true"
                                 ShowFooter="true" OnRowDataBound="GrdPaymentMode_RowDataBound" Width="100%" CssClass="table table-striped table-bordered table-hover w-100 mb-0">
                                 <Columns>
@@ -282,13 +281,28 @@
                                     </span>
                                 </li>
                             </ul>
+
+                            <div style="height: 2%;"></div>
+
+                            <ul class="list-group summary-list">
+                                <li class="list-group-item">
+                                    <span class="summary-label">Total Cash:</span>
+                                    <span class="summary-amount text-success">
+                                        <asp:Label ID="LblSummaryTotalCash" runat="server" CssClass="mb-0"></asp:Label>
+                                    </span>
+                                </li>
+                                <li class="list-group-item">
+                                    <span class="summary-label">Total Non-Cash:</span>
+                                    <span class="summary-amount text-success">
+                                        <asp:Label ID="LblSummaryTotalNonCash" runat="server" CssClass="mb-0"></asp:Label>
+                                    </span>
+                                </li>
+                            </ul>
                         </div>
                     </div>
                 </div>
 
                 <hr />
-
-                <div></div>
 
                 <div class="text-center">
                     <div class="row p-2">
@@ -479,6 +493,8 @@
                             // 2. Payment Grid Running Total
                             let totalPaymentAmt = 0;
                             let nonOnlinePaymentAmt = 0;
+                            let totalCashAmount = 0;
+                            let totalNonCashPayment = 0;
 
                             $('[id$="GrdPaymentMode"] tr:has(.pay-amt)').each(function (index) {
                                 if (index === 0) {
@@ -491,6 +507,12 @@
                                     let payAmt = parseNum($(this).find('.pay-amt').val());
                                     totalPaymentAmt += payAmt;
                                     nonOnlinePaymentAmt += payAmt;
+
+                                    if ($(this).find('.pay-mode').val() == 'CASH') {
+                                        totalCashAmount += payAmt;
+                                    } else if ($(this).find('.pay-mode').val() != 'CASH') {
+                                        totalNonCashPayment += payAmt;
+                                    }
                                 }
                             });
 
@@ -519,6 +541,8 @@
                             $('[id$=LblSummaryExpenseAmount]').text(totalExpenseAmt.toFixed(2));
                             $('[id$=LblSummaryFinalAmount]').text(finalAmount.toFixed(2));
                             $('[id$=LblSummaryShortageAmount]').text(shortageAmount.toFixed(2));
+                            $('[id$=LblSummaryTotalCash]').text(totalCashAmount.toFixed(2));
+                            $('[id$=LblSummaryTotalNonCash]').text(totalNonCashPayment.toFixed(2));
                         }
 
                         // Trigger calculation on any input change across all 3 grids

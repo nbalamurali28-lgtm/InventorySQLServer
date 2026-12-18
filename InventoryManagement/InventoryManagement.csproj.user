@@ -10,7 +10,7 @@
     <IISExpressWindowsAuthentication />
     <IISExpressUseClassicPipelineMode />
     <UseGlobalApplicationHostFile />
-    <NameOfLastUsedPublishProfile>D:\Prabhu\Project\GIT - Working Copy_ MS SQL\InventorySQLServer-master\InventorySQLServer-master\InventoryManagement\Properties\PublishProfiles\FolderProfile.pubxml</NameOfLastUsedPublishProfile>
+    <NameOfLastUsedPublishProfile>D:\Prabhu\Project\GIT - Working Copy_ MS SQL_18-DEC-2026\InventorySQLServer-master\InventorySQLServer-master\InventoryManagement\Properties\PublishProfiles\FolderProfile.pubxml</NameOfLastUsedPublishProfile>
   </PropertyGroup>
   <ProjectExtensions>
     <VisualStudio>

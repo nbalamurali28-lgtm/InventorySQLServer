@@ -318,7 +318,7 @@ namespace InventoryManagement.IL
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@created_by", objExpenseDetails.created_by);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@created_dt", objExpenseDetails.created_dt);
                     objUtilitiy.sqlCommand.Parameters.AddWithValue("@Delivery_ID", Delivery_ID);
-                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@Comments", objExpenseDetails.Comments); 
+                    objUtilitiy.sqlCommand.Parameters.AddWithValue("@Comments", objExpenseDetails.Comments);
                     rowsAffected += objUtilitiy.ExecuteNonQueryTransaction();
                 }
 
@@ -501,6 +501,32 @@ namespace InventoryManagement.IL
                 sqlQueryBuilder.Append("DELETE FROM delivery_item_payment WHERE Delivery_ID = @Delivery_ID;");
                 sqlQueryBuilder.Append("DELETE FROM expense_transaction WHERE Delivery_ID = @Delivery_ID;");
                 sqlQueryBuilder.Append("DELETE FROM delivery_inf WHERE Delivery_ID = @Delivery_ID;");
+
+                objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
+                objUtilitiy.sqlCommand.Parameters.AddWithValue("@Delivery_ID", Delivery_ID);
+                rowsAffected += objUtilitiy.ExecuteNonQueryTransaction();
+
+                objUtilitiy.CommitTransaction();
+            }
+            catch (Exception)
+            {
+                objUtilitiy.RollbackTransaction();
+                rowsAffected = 0;
+            }
+
+            return rowsAffected;
+        }
+
+        public int FreezeTransaction(string Delivery_ID)
+        {
+            int rowsAffected = 0;
+
+            try
+            {
+                objUtilitiy.BeginTransaction();
+
+                sqlQueryBuilder = new StringBuilder();
+                sqlQueryBuilder.Append("UPDATE delivery_inf SET FreezeRecord = 1 WHERE Delivery_ID = @Delivery_ID;");
 
                 objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
                 objUtilitiy.sqlCommand.Parameters.AddWithValue("@Delivery_ID", Delivery_ID);
