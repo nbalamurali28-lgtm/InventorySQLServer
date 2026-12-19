@@ -238,6 +238,54 @@ namespace InventoryManagement.IL
             return dt;
         }
 
+        public DataSet GetDailyTransactionReport(DateTime reportDate)
+        {
+            sqlQueryBuilder = new StringBuilder();
+            sqlQueryBuilder.Append("SELECT P.ProductName, SUM(ISNULL(DID.ActualDelivered, 0)) AS ActualDelivered, ");
+            sqlQueryBuilder.Append("ISNULL(DID.Price, 0) AS Price, ");
+            sqlQueryBuilder.Append("CAST(SUM(ISNULL(DID.ActualDelivered, 0) * ISNULL(DID.Price, 0)) AS decimal(15, 2)) AS [Total Amount] ");
+            sqlQueryBuilder.Append("FROM delivery_inf AS DI ");
+            sqlQueryBuilder.Append("INNER JOIN delivery_item_details AS DID ON DID.Delivery_ID = DI.Delivery_ID ");
+            sqlQueryBuilder.Append("INNER JOIN product AS P ON P.ProductID = DID.ProductID ");
+            sqlQueryBuilder.Append("WHERE DI.DeliveryDate >= @ReportDate AND DI.DeliveryDate < DATEADD(day, 1, @ReportDate) ");
+            sqlQueryBuilder.Append("GROUP BY P.ProductID, P.ProductName, DID.Price ORDER BY P.ProductName, DID.Price;");
+
+            sqlQueryBuilder.Append("SELECT PAY.PaymentMode, SUM(PAY.Amount) AS [Total Amount] ");
+            sqlQueryBuilder.Append("FROM delivery_item_payment AS PAY ");
+            sqlQueryBuilder.Append("INNER JOIN delivery_inf AS DI ON DI.Delivery_ID = PAY.Delivery_ID ");
+            sqlQueryBuilder.Append("WHERE DI.DeliveryDate >= @ReportDate AND DI.DeliveryDate < DATEADD(day, 1, @ReportDate) ");
+            sqlQueryBuilder.Append("GROUP BY PAY.PaymentMode ORDER BY PAY.PaymentMode;");
+
+            sqlQueryBuilder.Append("SELECT CASE WHEN NULLIF(LTRIM(RTRIM(EMP.emp_name)), '') IS NULL ");
+            sqlQueryBuilder.Append("THEN EM.expense_name ELSE EMP.emp_name + ' / ' + EM.expense_name END AS [Expense], ");
+            sqlQueryBuilder.Append("ET.amount AS [Amount] ");
+            sqlQueryBuilder.Append("FROM expense_transaction AS ET ");
+            sqlQueryBuilder.Append("LEFT JOIN expense_master AS EM ON EM.expense_id = ET.expense_master_id ");
+            sqlQueryBuilder.Append("LEFT JOIN delivery_inf AS DI ON DI.Delivery_ID = ET.Delivery_ID ");
+            sqlQueryBuilder.Append("LEFT JOIN employee_master AS EMP ON EMP.emp_code = DI.EmployeeID ");
+            sqlQueryBuilder.Append("WHERE ET.expense_date = @ReportDate ORDER BY EMP.emp_name, EM.expense_name, ET.expense_id;");
+
+            sqlQueryBuilder.Append("SELECT EMP.emp_name AS [Employee Name], SUM(PAY.Amount) AS [Total Amount] ");
+            sqlQueryBuilder.Append("FROM delivery_item_payment AS PAY ");
+            sqlQueryBuilder.Append("INNER JOIN delivery_inf AS DI ON DI.Delivery_ID = PAY.Delivery_ID ");
+            sqlQueryBuilder.Append("INNER JOIN employee_master AS EMP ON EMP.emp_code = PAY.EmployeeID ");
+            sqlQueryBuilder.Append("WHERE DI.DeliveryDate >= @ReportDate AND DI.DeliveryDate < DATEADD(day, 1, @ReportDate) ");
+            sqlQueryBuilder.Append("AND PAY.PaymentMode ='BANK_TRANSFER'");
+            sqlQueryBuilder.Append("GROUP BY EMP.emp_code, EMP.emp_name HAVING SUM(PAY.Amount) <> 0 ORDER BY EMP.emp_name;");
+
+            sqlQueryBuilder.Append("SELECT EMP.emp_name AS [Employee Name], SUM(PAY.Amount) AS [Total onlineAmount] ");
+            sqlQueryBuilder.Append("FROM delivery_item_payment AS PAY ");
+            sqlQueryBuilder.Append("INNER JOIN delivery_inf AS DI ON DI.Delivery_ID = PAY.Delivery_ID ");
+            sqlQueryBuilder.Append("INNER JOIN employee_master AS EMP ON EMP.emp_code = PAY.EmployeeID ");
+            sqlQueryBuilder.Append("WHERE DI.DeliveryDate >= @ReportDate AND DI.DeliveryDate < DATEADD(day, 1, @ReportDate) ");
+            sqlQueryBuilder.Append("AND PAY.PaymentMode in ('UPI','PAYTM','CARD','BANK_TRANSFER')");
+            sqlQueryBuilder.Append("GROUP BY EMP.emp_code, EMP.emp_name HAVING SUM(PAY.Amount) <> 0 ORDER BY EMP.emp_name;");
+
+            objMySqlCommand = new SqlCommand(sqlQueryBuilder.ToString());
+            objMySqlCommand.Parameters.Add("@ReportDate", SqlDbType.Date).Value = reportDate.Date;
+            return objUtilitiy.GetDataSet(objMySqlCommand);
+        }
+
         public int InsertTransaction(ArrayList arrListDeliveryInfo, ArrayList arrListDeliveryDetail, ArrayList arrListPaymentDetail, ArrayList arrListExpenseDetail)
         {
             int rowsAffected = 0;
