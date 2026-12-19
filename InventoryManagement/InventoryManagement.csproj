@@ -115,6 +115,7 @@
     <Content Include="Content\bootstrap.rtl.min.css" />
     <Content Include="Content\Site.css" />
     <Content Include="Custom_CSS\CustomStyles.css" />
+    <Content Include="DailyTransactionReport.aspx" />
     <Content Include="Default.aspx" />
     <Content Include="DeliveryInfoProductsReport.aspx" />
     <Content Include="DeliveryInfoPaymentsReport.aspx" />
@@ -222,6 +223,13 @@
     </Compile>
     <Compile Include="CustomerMaster.aspx.designer.cs">
       <DependentUpon>CustomerMaster.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="DailyTransactionReport.aspx.cs">
+      <DependentUpon>DailyTransactionReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="DailyTransactionReport.aspx.designer.cs">
+      <DependentUpon>DailyTransactionReport.aspx</DependentUpon>
     </Compile>
     <Compile Include="Default.aspx.cs">
       <DependentUpon>Default.aspx</DependentUpon>

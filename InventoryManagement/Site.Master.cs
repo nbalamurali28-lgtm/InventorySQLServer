@@ -43,6 +43,7 @@ namespace InventoryManagement
                             menuTransactions.Visible = true;
                             menuDeliveryInfoAdmin.Visible = true;
                             menuDeliveryInfoUser.Visible = false;
+                            menuReports.Visible = true;
                             break;
                         case "ROLE_SALES":
                             menuTransactions.Visible = true;

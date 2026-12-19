@@ -33,14 +33,6 @@
         }
     </script>
 
-    <script type="text/javascript">
-        function preventBack() {
-            window.history.forward();
-        }
-        setTimeout("preventBack()", 0);
-        window.onunload = function () { null };
-    </script>
-
     <style>
         /* Chrome, Safari, Edge, Opera */
         input::-webkit-outer-spin-button,
@@ -84,7 +76,7 @@
                 <div class="collapse navbar-collapse" id="navbarColor01">
                     <ul class="navbar-nav me-auto">
                         <li id="menuMasters" runat="server" visible="false" class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">Masters</a>
+                            <a class="nav-link dropdown-toggle" href="#" role="button" aria-haspopup="true" aria-expanded="false">Masters</a>
                             <div class="dropdown-menu">
                                 <a class="dropdown-item" href="AreaMaster.aspx">Area Master</a>
                                 <a class="dropdown-item" href="CustomerMaster.aspx">Customer Master</a>
@@ -102,7 +94,7 @@
                             </div>
                         </li>
                         <li id="menuTransactions" runat="server" visible="false" class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">Transactions</a>
+                            <a class="nav-link dropdown-toggle" href="#" role="button" aria-haspopup="true" aria-expanded="false">Transactions</a>
                             <div class="dropdown-menu">
                                 <%--<div class="dropdown-divider"></div>--%>
                                 <a id="menuDeliveryInfoAdmin" runat="server" visible="false" class="dropdown-item" href="DeliveryInformationAdmin.aspx">Delivery Information - Admin</a>
@@ -112,9 +104,10 @@
                             </div>
                         </li>
                         <li id="menuReports" runat="server" visible="false" class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">Reports</a>
+                            <a class="nav-link dropdown-toggle" href="#" role="button" aria-haspopup="true" aria-expanded="false">Reports</a>
                             <div class="dropdown-menu">
                                 <%--<div class="dropdown-divider"></div>--%>
+                                <a class="dropdown-item" href="DailyTransactionReport.aspx">Daily Sales Report</a>
                                 <a class="dropdown-item" href="DeliveryInfoPaymentsReport.aspx">Delivery Information - Payments</a>
                                 <a class="dropdown-item" href="DeliveryInfoProductsReport.aspx">Delivery Information - Products</a>
                             </div>
@@ -150,8 +143,37 @@
             </asp:ContentPlaceHolder>
         </div>
     </form>
-    <asp:PlaceHolder runat="server">
-        <%: Scripts.Render("~/Scripts/bootstrap.js") %>
-    </asp:PlaceHolder>
+    <script type="text/javascript">
+        (function () {
+            var toggles = document.querySelectorAll('.navbar .navbar-nav > .nav-item.dropdown > .dropdown-toggle:not(#userNameDropdown)');
+
+            toggles.forEach(function (toggle) {
+                toggle.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    var menu = toggle.nextElementSibling;
+                    var shouldOpen = !menu.classList.contains('show');
+
+                    toggles.forEach(function (otherToggle) {
+                        otherToggle.nextElementSibling.classList.remove('show');
+                        otherToggle.setAttribute('aria-expanded', 'false');
+                    });
+
+                    if (shouldOpen) {
+                        menu.classList.add('show');
+                        toggle.setAttribute('aria-expanded', 'true');
+                    }
+                });
+            });
+
+            document.addEventListener('click', function (event) {
+                if (!event.target.closest('.navbar .navbar-nav > .nav-item.dropdown')) {
+                    toggles.forEach(function (toggle) {
+                        toggle.nextElementSibling.classList.remove('show');
+                        toggle.setAttribute('aria-expanded', 'false');
+                    });
+                }
+            });
+        })();
+    </script>
 </body>
 </html>

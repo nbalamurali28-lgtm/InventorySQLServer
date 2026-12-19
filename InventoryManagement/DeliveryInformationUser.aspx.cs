@@ -175,7 +175,7 @@ namespace InventoryManagement
                         TextBox GrdTxtAmount = (TextBox)row.FindControl("GrdTxtAmount");
                         GrdTxtAmount.Text = (GrdTxtAmount.Text == "") ? "0" : GrdTxtAmount.Text;
 
-                        if (GrdDdlPaymentMode.SelectedValue == "CREDIT")
+                        if (GrdDdlPaymentMode.SelectedValue == "CREDIT" && TxtRemarks.Text.Trim() == "")
                         {
                             ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", "showMandatoryMessage('Please enter the Remarks.');", true);
                             return;
@@ -346,7 +346,7 @@ namespace InventoryManagement
                         TextBox GrdTxtAmount = (TextBox)row.FindControl("GrdTxtAmount");
                         GrdTxtAmount.Text = (GrdTxtAmount.Text == "") ? "0" : GrdTxtAmount.Text;
 
-                        if (GrdDdlPaymentMode.SelectedValue == "CREDIT")
+                        if (GrdDdlPaymentMode.SelectedValue == "CREDIT" && TxtRemarks.Text.Trim() == "")
                         {
                             ScriptManager.RegisterStartupScript(this.Page, this.GetType(), "Popup", "showMandatoryMessage('Please enter the Remarks.');", true);
                             return;

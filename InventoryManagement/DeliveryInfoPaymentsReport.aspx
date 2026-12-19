@@ -1,13 +1,6 @@
 ﻿<%@ Page Title="Delivery Information - Payments" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="DeliveryInfoPaymentsReport.aspx.cs" Inherits="InventoryManagement.DeliveryInfoPaymentsReport" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
-    <!-- Load jQuery first -->
-    <script src="Scripts/jquery-3.7.0.min.js"></script>
-    <!-- Load Popper.js (required for Bootstrap dropdowns) -->
-    <script src="Scripts/popper.min.js"></script>
-    <!-- Load Bootstrap JavaScript -->
-    <script src="Scripts/bootstrap.bundle.min.js"></script>
-
     <style type="text/css">
         .pageBody {
             width: 98%;
@@ -58,7 +51,8 @@
                 <div class="col-4" style="width: 35%;">
                     <asp:Button ID="btnView" runat="server" Text="View" class="btn btn-primary btn-sm" OnClick="btnView_Click" />
                     <asp:Button ID="BtnExport" runat="server" Text="Export to Excel" class="btn btn-primary btn-sm" OnClick="BtnExport_Click" />
-                    <asp:Button ID="BtnExportPDF" runat="server" Text="Export to PDF" class="btn btn-primary btn-sm" OnClick="BtnExportPDF_Click" />
+                    <asp:Button ID="BtnExportPDF" runat="server" Text="Export to PDF" class="btn btn-primary btn-sm" OnClick="BtnExportPDF_Click" Visible="false" />
+                    <button type="button" class="btn btn-primary btn-sm" onclick="window.print();">Export to PDF</button>
                     <asp:Button ID="BtnReset" runat="server" Text="Reset" class="btn btn-secondary btn-sm" OnClick="BtnReset_Click" />
                 </div>
             </div>
