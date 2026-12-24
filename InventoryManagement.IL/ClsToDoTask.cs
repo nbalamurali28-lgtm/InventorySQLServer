@@ -60,6 +60,27 @@ namespace InventoryManagement.IL
             return dt;
         }
 
+        public DataTable GetOverdueAndUpcomingTasks()
+        {
+            DataTable dt = new DataTable();
+            try
+            {
+                sqlQueryBuilder = new StringBuilder();
+                sqlQueryBuilder.Append("SELECT task_id, title, description, end_date, created_at ");
+                sqlQueryBuilder.Append("FROM todo_tasks WHERE completed = 0 AND end_date < @endExclusiveDate ");
+                sqlQueryBuilder.Append("ORDER BY end_date ASC, created_at DESC");
+
+                objSqlCommand = new SqlCommand(sqlQueryBuilder.ToString());
+                objSqlCommand.Parameters.Add("@endExclusiveDate", SqlDbType.DateTime).Value = DateTime.Today.AddDays(9);
+                dt = objUtility.GetDataTable(objSqlCommand);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+            return dt;
+        }
+
         public DataTable GetTaskById(int taskId)
         {
             DataTable dt = new DataTable();

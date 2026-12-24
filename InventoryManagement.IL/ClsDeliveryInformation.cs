@@ -82,6 +82,7 @@ namespace InventoryManagement.IL
             {
                 sqlQueryBuilder = new StringBuilder();
                 sqlQueryBuilder.Append("SELECT CP.CreditPayment_Id, CP.Delivery_ID, CP.Payment_ID, CP.CreditPayment_Date, ");
+                sqlQueryBuilder.Append("DI.DeliveryDate, DI.Remarks, ");
                 sqlQueryBuilder.Append("(SELECT MAX(ISNULL(CP2.Amount, 0)) FROM CreditPayment AS CP2 ");
                 sqlQueryBuilder.Append("WHERE CP2.Delivery_ID = CP.Delivery_ID AND CP2.Payment_ID = CP.Payment_ID) AS Total_Amount, ");
                 sqlQueryBuilder.Append("ISNULL(CP.Amount_Received, 0) AS Total_Amount_Settled, ");
@@ -179,6 +180,22 @@ namespace InventoryManagement.IL
                     objUtilitiy.sqlCommand.Parameters.Add("@DeliveryId", SqlDbType.Int).Value = settlement.DeliveryId;
                     objUtilitiy.sqlCommand.Parameters.Add("@PaymentId", SqlDbType.Int).Value = settlement.PaymentId;
                     objUtilitiy.ExecuteNonQueryTransaction();
+
+                    string receiptRemark = "Amount Received: " + settlement.AmountReceived.ToString("0.00", CultureInfo.InvariantCulture) +
+                        " dated " + settlement.SettlementDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                    sqlQueryBuilder = new StringBuilder();
+                    sqlQueryBuilder.Append("UPDATE delivery_inf SET Remarks = CASE ");
+                    sqlQueryBuilder.Append("WHEN NULLIF(LTRIM(RTRIM(Remarks)), '') IS NULL THEN @ReceiptRemark ");
+                    sqlQueryBuilder.Append("ELSE Remarks + CHAR(13) + CHAR(10) + @ReceiptRemark END ");
+                    sqlQueryBuilder.Append("WHERE Delivery_ID = @DeliveryId;");
+                    objUtilitiy.sqlCommand.CommandText = sqlQueryBuilder.ToString();
+                    objUtilitiy.sqlCommand.Parameters.Add("@ReceiptRemark", SqlDbType.VarChar, 1000).Value = receiptRemark;
+                    objUtilitiy.sqlCommand.Parameters.Add("@DeliveryId", SqlDbType.Int).Value = settlement.DeliveryId;
+                    int updatedDeliveryRows = objUtilitiy.ExecuteNonQueryTransaction();
+                    if (updatedDeliveryRows != 1)
+                    {
+                        throw new InvalidOperationException("The delivery remarks could not be updated for the saved credit payment.");
+                    }
 
                     rowsAffected += insertedRows;
                 }
