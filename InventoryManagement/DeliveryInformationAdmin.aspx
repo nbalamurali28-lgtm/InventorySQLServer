@@ -460,7 +460,7 @@
                         }
 
                         // Main calculation function
-                        function calculateAll() {
+                        function calculateAll() { 
                             debugger;
                             let totalDeliveryQty = 0;
                             let totalOnlineQty = 0;

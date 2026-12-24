@@ -48,8 +48,10 @@ namespace InventoryManagement
                         Session["UserRoleId"] = Convert.ToString(dtUser.Rows[0]["role_id"]);
                         Session["UserRoleName"] = Convert.ToString(dtUser.Rows[0]["role_name"]);
                         Session["EmployeeId"] = Convert.ToString(dtUser.Rows[0]["employee_id"]);
+                        string roleId = Convert.ToString(dtUser.Rows[0]["role_id"]);
+                        Session["TaskReminderPending"] = roleId == "ROLE_ADMIN" || roleId == "ROLE_OFFICE";
                         Session["LoginTime"] = DateTime.Now.ToString("dd-MM-yyyy hh:mm:ss tt", CultureInfo.InvariantCulture);
-                        Response.Redirect("Default.aspx");
+                        Response.Redirect("DailyTransactionReport.aspx");
                     }
                     else
                     {

@@ -28,11 +28,18 @@ namespace InventoryManagement
             }
         }
 
+        private string GetDeliveryRemarks(DataRow payment)
+        {
+            return payment["Remarks"] == DBNull.Value ? string.Empty : Convert.ToString(payment["Remarks"]);
+        }
+
         private DataTable CreateSettlementRows(string employeeId)
         {
             DataTable rows = new DataTable();
             rows.Columns.Add("CreditPaymentId", typeof(int));
             rows.Columns.Add("DeliveryId");
+            rows.Columns.Add("DeliveryDate", typeof(DateTime));
+            rows.Columns.Add("Remarks");
             rows.Columns.Add("PaymentId", typeof(int));
             rows.Columns.Add("CreditPaymentDate", typeof(DateTime));
             rows.Columns.Add("CreditAmount");
@@ -58,6 +65,8 @@ namespace InventoryManagement
                 DataRow row = rows.NewRow();
                 row["CreditPaymentId"] = Convert.ToInt32(payment["CreditPayment_Id"]);
                 row["DeliveryId"] = Convert.ToString(payment["Delivery_ID"]);
+                row["DeliveryDate"] = payment["DeliveryDate"];
+                row["Remarks"] = GetDeliveryRemarks(payment);
                 row["PaymentId"] = Convert.ToInt32(payment["Payment_ID"]);
                 row["CreditPaymentDate"] = Convert.ToDateTime(payment["CreditPayment_Date"]);
                 decimal amountReceived = Convert.ToDecimal(payment["Total_Amount_Settled"]);
@@ -288,6 +297,8 @@ namespace InventoryManagement
             {
                 rows.Rows[rowIndex]["CreditPaymentId"] = DBNull.Value;
                 rows.Rows[rowIndex]["DeliveryId"] = string.Empty;
+                rows.Rows[rowIndex]["DeliveryDate"] = DBNull.Value;
+                rows.Rows[rowIndex]["Remarks"] = string.Empty;
                 rows.Rows[rowIndex]["PaymentId"] = DBNull.Value;
                 rows.Rows[rowIndex]["CreditPaymentDate"] = DBNull.Value;
                 rows.Rows[rowIndex]["CreditAmount"] = string.Empty;
@@ -343,6 +354,8 @@ namespace InventoryManagement
 
             rows.Rows[rowIndex]["CreditPaymentId"] = Convert.ToInt32(selectedPayment["CreditPayment_Id"]);
             rows.Rows[rowIndex]["DeliveryId"] = selectedDeliveryId;
+            rows.Rows[rowIndex]["DeliveryDate"] = selectedPayment["DeliveryDate"];
+            rows.Rows[rowIndex]["Remarks"] = GetDeliveryRemarks(selectedPayment);
             rows.Rows[rowIndex]["PaymentId"] = Convert.ToInt32(selectedPayment["Payment_ID"]);
             rows.Rows[rowIndex]["CreditPaymentDate"] = Convert.ToDateTime(selectedPayment["CreditPayment_Date"]);
             rows.Rows[rowIndex]["CreditAmount"] = Convert.ToDecimal(selectedPayment["Total_Amount"]).ToString("0.00", CultureInfo.InvariantCulture);
@@ -380,6 +393,8 @@ namespace InventoryManagement
                     {
                         newRow["CreditPaymentId"] = Convert.ToInt32(payment["CreditPayment_Id"]);
                         newRow["DeliveryId"] = Convert.ToString(payment["Delivery_ID"]);
+                        newRow["DeliveryDate"] = payment["DeliveryDate"];
+                        newRow["Remarks"] = GetDeliveryRemarks(payment);
                         newRow["PaymentId"] = Convert.ToInt32(payment["Payment_ID"]);
                         newRow["CreditPaymentDate"] = Convert.ToDateTime(payment["CreditPayment_Date"]);
                         newRow["CreditAmount"] = Convert.ToDecimal(payment["Total_Amount"]).ToString("0.00", CultureInfo.InvariantCulture);

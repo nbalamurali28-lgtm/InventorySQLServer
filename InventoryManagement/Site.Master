@@ -121,7 +121,7 @@
                     <!-- Dropdown for logged-in user -->
                     <ul class="navbar-nav">
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="userNameDropdown" runat="server" role="button" data-bs-toggle="dropdown"></a>
+                            <a class="nav-link dropdown-toggle" href="#" id="userNameDropdown" runat="server" role="button" aria-haspopup="true" aria-expanded="false"></a>
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <li>
                                     <label id="LblUserRoleName" runat="server"></label>
@@ -129,7 +129,7 @@
                                 </li>
                                 <li>
                                     <!-- Logout must be a POST request for security -->
-                                    <button id="BtnLogout" type="button" runat="server" onserverclick="BtnLogout_ServerClick" class="dropdown-item btn btn-link">Logout</button>
+                                    <button id="BtnLogout" type="submit" runat="server" onserverclick="BtnLogout_ServerClick" class="dropdown-item btn btn-link">Logout</button>
                                 </li>
                             </ul>
                         </li>
@@ -142,10 +142,38 @@
             <asp:ContentPlaceHolder ID="MainContent" runat="server">
             </asp:ContentPlaceHolder>
         </div>
+
+        <div class="modal fade" id="taskReminderModal" tabindex="-1" aria-labelledby="taskReminderModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="taskReminderModalLabel">Tasks overdue or due within the next 8 days</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="table-responsive">
+                            <asp:GridView ID="gvTaskReminders" runat="server"
+                                CssClass="table table-striped table-bordered table-hover mb-0"
+                                AutoGenerateColumns="False">
+                                <Columns>
+                                    <asp:BoundField DataField="task_id" HeaderText="Task ID" />
+                                    <asp:BoundField DataField="title" HeaderText="Title" />
+                                    <asp:BoundField DataField="description" HeaderText="Description" />
+                                    <asp:BoundField DataField="end_date" HeaderText="End Date" DataFormatString="{0:MMM dd, yyyy}" />
+                                </Columns>
+                            </asp:GridView>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </form>
     <script type="text/javascript">
         (function () {
-            var toggles = document.querySelectorAll('.navbar .navbar-nav > .nav-item.dropdown > .dropdown-toggle:not(#userNameDropdown)');
+            var toggles = document.querySelectorAll('.navbar .navbar-nav > .nav-item.dropdown > .dropdown-toggle');
 
             toggles.forEach(function (toggle) {
                 toggle.addEventListener('click', function (event) {

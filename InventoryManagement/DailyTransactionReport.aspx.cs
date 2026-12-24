@@ -23,6 +23,7 @@ namespace InventoryManagement
             if (!IsPostBack)
             {
                 TxtReportDate.Text = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                LoadReport(DateTime.Today);
             }
         }
 
@@ -36,7 +37,12 @@ namespace InventoryManagement
             }
 
             LblMessage.Text = string.Empty;
-            LblPrintDate.Text = "As of: " +reportDate.ToString("dd-MMM-yyyy");
+            LoadReport(reportDate);
+        }
+
+        private void LoadReport(DateTime reportDate)
+        {
+            LblPrintDate.Text = "As of: " + reportDate.ToString("dd-MMM-yyyy");
             DataSet reportData = objDeliveryInformation.GetDailyTransactionReport(reportDate);
 
             footerTotalQuantity = 0;
@@ -60,7 +66,6 @@ namespace InventoryManagement
 
             GrdOnlinePayments.DataSource = reportData.Tables[3];
             GrdOnlinePayments.DataBind();
-            LblOnlinePaymentTotal.Text = onlinePaymentTotal.ToString("N2", CultureInfo.CurrentCulture);
 
             GrdtotOnlinePayments.DataSource = reportData.Tables[4];
             GrdtotOnlinePayments.DataBind();
@@ -179,6 +184,16 @@ namespace InventoryManagement
                 e.Row.CssClass = "grid-total-row";
                 e.Row.Cells[0].Text = "Total";
                 e.Row.Cells[1].Text = footerExpenseTotal.ToString("N2", CultureInfo.CurrentCulture);
+            }
+        }
+
+        protected void GrdOnlinePayments_RowDataBound(object sender, GridViewRowEventArgs e)
+        {
+            if (e.Row.RowType == DataControlRowType.Footer)
+            {
+                e.Row.CssClass = "grid-total-row";
+                e.Row.Cells[0].Text = "Total";
+                e.Row.Cells[1].Text = onlinePaymentTotal.ToString("N2", CultureInfo.CurrentCulture);
             }
         }
     }

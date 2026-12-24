@@ -11,7 +11,8 @@ namespace InventoryManagement
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-
+            Response.Redirect("~/DailyTransactionReport.aspx", false);
+            Context.ApplicationInstance.CompleteRequest();
         }
     }
 }

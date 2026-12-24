@@ -198,6 +198,7 @@
                 <button type="button" class="btn btn-primary btn-sm" onclick="window.print();">Print</button>
                 <!-- <button type="button" class="btn btn-secondary btn-sm" onclick="emailDailyTransaction();">Email</button> -->
             </div>
+            <div class="col-auto text-muted small">Report refreshes automatically every 10 minutes.</div>
             <div class="col-12">
                 <asp:Label ID="LblMessage" runat="server" CssClass="text-danger" />
             </div>
@@ -231,6 +232,21 @@
                         </Columns>
                     </asp:GridView>
                 </div>
+
+                <section class="mt-4">
+                    <h4>Total Online Payments</h4>
+                    <div class="table-responsive">
+                        <asp:GridView ID="GrdOnlinePayments" runat="server" AutoGenerateColumns="false" ShowFooter="true"
+                            EmptyDataText="No online payments found for this date." ShowHeaderWhenEmpty="true"
+                            OnRowDataBound="GrdOnlinePayments_RowDataBound"
+                            CssClass="table table-striped table-bordered ledger-grid payment-detail-grid online-payment-grid">
+                            <Columns>
+                                <asp:BoundField DataField="Employee Name" HeaderText="Employee Name" />
+                                <asp:BoundField DataField="Total Amount" HeaderText="Online Amount" DataFormatString="{0:N2}" ItemStyle-HorizontalAlign="Right" />
+                            </Columns>
+                        </asp:GridView>
+                    </div>
+                </section>
             </section>
         </div>
 
@@ -252,23 +268,6 @@
                 </div>
             </section>
             -->
-            <section class="col-12 col-lg-6">
-                <h4>Total Online Payments</h4>
-                <div class="table-responsive">
-                    <asp:GridView ID="GrdOnlinePayments" runat="server" AutoGenerateColumns="false"
-                        EmptyDataText="No online payments found for this date." ShowHeaderWhenEmpty="true"
-                        CssClass="table table-striped table-bordered payment-detail-grid online-payment-grid">
-                        <Columns>
-                            <asp:BoundField DataField="Employee Name" HeaderText="Employee Name" />
-                            <asp:BoundField DataField="Total Amount" HeaderText="Online Amount" DataFormatString="{0:N2}" ItemStyle-HorizontalAlign="Right" />
-                        </Columns>
-                    </asp:GridView>
-                </div>
-                <div class="text-end fw-bold">
-                    Total Online Payment for the Day:
-                    <asp:Label ID="LblOnlinePaymentTotal" runat="server" />
-                </div>
-            </section>
 
             <!--
             <section class="col-12 col-lg-6">
@@ -339,6 +338,13 @@
         </asp:Panel>
 
         <script type="text/javascript">
+            window.setInterval(function () {
+                var refreshButton = document.getElementById('<%= BtnView.ClientID %>');
+                if (refreshButton) {
+                    refreshButton.click();
+                }
+            }, 10 * 60 * 1000);
+
             function getGridText(gridId) {
                 var grid = document.getElementById(gridId);
                 if (!grid) {

@@ -78,15 +78,6 @@ namespace InventoryManagement
         protected global::System.Web.UI.WebControls.GridView GrdExpenses;
 
         /// <summary>
-        /// GrdPayments control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.GridView GrdPayments;
-
-        /// <summary>
         /// GrdOnlinePayments control.
         /// </summary>
         /// <remarks>
@@ -103,6 +94,15 @@ namespace InventoryManagement
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label LblOnlinePaymentTotal;
+
+        /// <summary>
+        /// GrdPayments control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.GridView GrdPayments;
 
         /// <summary>
         /// GrdtotOnlinePayments control.

@@ -25,11 +25,13 @@
                     </asp:DropDownList>
                     <asp:RequiredFieldValidator ID="RequiredFieldValidatorDdlEmployee" runat="server" ControlToValidate="DdlEmployee" InitialValue="0" ErrorMessage="Please select an employee." CssClass="text-danger" Display="Dynamic" />
                 </div>
+                <!--
                 <div class="col-md-6">
                     <asp:Label ID="LblSettlementDate" runat="server" AssociatedControlID="TxtSettlementDate" Text="Date:" CssClass="form-label"></asp:Label>
                     <asp:TextBox ID="TxtSettlementDate" runat="server" TextMode="Date" CssClass="form-control"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="RequiredFieldValidatorTxtSettlementDate" runat="server" ControlToValidate="TxtSettlementDate" ErrorMessage="Please select a date." CssClass="text-danger" Display="Dynamic" />
                 </div>
+                -->
             </div>
         </div>
 
@@ -57,6 +59,16 @@
                                 <asp:Button ID="BtnAddSettlementRow" runat="server" Text="Add Row" OnClick="BtnAddSettlementRow_Click" CausesValidation="false" CssClass="btn btn-info btn-sm" />
                                 <asp:Button ID="BtnDeleteSettlementRow" runat="server" Text="Delete Row" OnClick="BtnDeleteSettlementRow_Click" CausesValidation="false" CssClass="btn btn-info btn-sm" />
                             </FooterTemplate>
+                        </asp:TemplateField>
+                        <asp:TemplateField HeaderText="Delivery Date" HeaderStyle-CssClass="bg-primary text-white">
+                            <ItemTemplate>
+                                <span class="form-control form-control-sm"><%#: Eval("DeliveryDate", "{0:MM/dd/yyyy}") %></span>
+                            </ItemTemplate>
+                        </asp:TemplateField>
+                        <asp:TemplateField HeaderText="Remarks" HeaderStyle-CssClass="bg-primary text-white">
+                            <ItemTemplate>
+                                <div class="form-control form-control-sm text-wrap" style="min-width: 180px; white-space: pre-line;"><%#: Eval("Remarks") %></div>
+                            </ItemTemplate>
                         </asp:TemplateField>
                         <asp:TemplateField HeaderText="Credit Amount" HeaderStyle-CssClass="bg-primary text-white">
                             <ItemTemplate>

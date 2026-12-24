@@ -5,6 +5,8 @@ using System.Web;
 using System.Web.Security;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using System.Data;
+using InventoryManagement.IL;
 
 namespace InventoryManagement
 {
@@ -51,6 +53,31 @@ namespace InventoryManagement
                             break;
                         default:
                             break;
+                    }
+                }
+
+                if (!IsPostBack && Convert.ToBoolean(Session["TaskReminderPending"] ?? false))
+                {
+                    string roleId = Convert.ToString(Session["UserRoleId"]);
+                    if (roleId == "ROLE_ADMIN" || roleId == "ROLE_OFFICE")
+                    {
+                        DataTable tasks = new ClsToDoTask().GetOverdueAndUpcomingTasks();
+                        Session["TaskReminderPending"] = false;
+
+                        if (tasks.Rows.Count > 0)
+                        {
+                            gvTaskReminders.DataSource = tasks;
+                            gvTaskReminders.DataBind();
+                            Page.ClientScript.RegisterStartupScript(
+                                GetType(),
+                                "showTaskReminderModal",
+                                "bootstrap.Modal.getOrCreateInstance(document.getElementById('taskReminderModal')).show();",
+                                true);
+                        }
+                    }
+                    else
+                    {
+                        Session["TaskReminderPending"] = false;
                     }
                 }
             }

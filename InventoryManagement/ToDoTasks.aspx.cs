@@ -191,5 +191,38 @@ namespace InventoryManagement
 
             BindTasks(); // Rebind data
         }
+
+        protected void gvTasks_RowDataBound(object sender, GridViewRowEventArgs e)
+        {
+            if (e.Row.RowType != DataControlRowType.DataRow)
+            {
+                return;
+            }
+
+            DataRowView row = (DataRowView)e.Row.DataItem;
+            if (row["end_date"] != DBNull.Value &&
+                DateTime.TryParse(row["end_date"].ToString(), out DateTime endDate))
+            {
+                System.Drawing.Color? rowColor = null;
+                if (endDate.Date < DateTime.Today)
+                {
+                    rowColor = System.Drawing.Color.Red;
+                }
+                else if ((endDate.Date - DateTime.Today).TotalDays <= 7)
+                {
+                    rowColor = System.Drawing.Color.Orange;
+                }
+
+                if (rowColor.HasValue)
+                {
+                    foreach (TableCell cell in e.Row.Cells)
+                    {
+                        cell.ForeColor = rowColor.Value;
+                    }
+
+                    e.Row.Cells[3].Font.Bold = true;
+                }
+            }
+        }
     }
 }
